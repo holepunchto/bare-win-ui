@@ -182,6 +182,7 @@ bare_win_ui_exports(js_env_t *env, js_value_t *exports) {
   V("textBoxEventMask", bare_win_ui_text_box_event_mask)
   V("textBoxText", bare_win_ui_text_box_text)
   V("textBoxPlaceholderText", bare_win_ui_text_box_placeholder_text)
+  V("textBoxPlaceholderForeground", bare_win_ui_text_box_placeholder_foreground)
   V("textBoxIsReadOnly", bare_win_ui_text_box_is_read_only)
   V("textBoxAcceptsReturn", bare_win_ui_text_box_accepts_return)
   V("textBoxIsSpellCheckEnabled", bare_win_ui_text_box_is_spell_check_enabled)
@@ -205,6 +206,7 @@ bare_win_ui_exports(js_env_t *env, js_value_t *exports) {
   V("passwordBoxPasswordRevealMode", bare_win_ui_password_box_password_reveal_mode)
   V("passwordBoxPassword", bare_win_ui_password_box_password)
   V("passwordBoxPlaceholderText", bare_win_ui_password_box_placeholder_text)
+  V("passwordBoxPlaceholderForeground", bare_win_ui_password_box_placeholder_foreground)
 
   V("textBlockInit", bare_win_ui_text_block_init)
   V("textBlockText", bare_win_ui_text_block_text)
