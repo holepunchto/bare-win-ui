@@ -246,6 +246,20 @@ test('sets the brushes of a control', (t) => {
   t.equal(box.background, null, 'cleared')
 })
 
+test('sets the placeholder brush of a text box', (t) => {
+  const brush = new SolidColorBrush({ color: { r: 255 } })
+
+  const box = new TextBox()
+
+  box.placeholderForeground = brush
+
+  t.ok(box.placeholderForeground === brush, 'same wrapper')
+
+  box.placeholderForeground = null
+
+  t.equal(box.placeholderForeground, null, 'cleared')
+})
+
 test('spins a progress ring', (t) => {
   const ring = new ProgressRing()
 

@@ -1,3 +1,5 @@
+import { Wrapper } from 'bare-winrt-registry'
+import WinUIBrush = require('./brush')
 import WinUIControl = require('./control')
 
 /** A box for editing text, as a `TextBox`. It does not report pointer events. */
@@ -6,6 +8,10 @@ interface WinUITextBox extends WinUIControl<WinUITextBox.Events> {
 
   /** Text shown while the box is empty. */
   placeholderText: string
+
+  /** The brush the placeholder is drawn with. */
+  get placeholderForeground(): WinUIBrush | null
+  set placeholderForeground(brush: Wrapper | null)
 
   isReadOnly: boolean
 
