@@ -1,5 +1,3 @@
-import { Wrapper } from 'bare-winrt-registry'
-import WinUIBrush = require('./brush')
 import WinUIControl = require('./control')
 
 /** A box for entering a password, as a `PasswordBox`. It has no selection and does not report pointer events. */
@@ -11,10 +9,6 @@ interface WinUIPasswordBox extends WinUIControl<WinUIPasswordBox.Events> {
 
   /** Text shown while the box is empty. */
   placeholderText: string
-
-  /** The brush the placeholder is drawn with. */
-  get placeholderForeground(): WinUIBrush | null
-  set placeholderForeground(brush: Wrapper | null)
 }
 
 declare class WinUIPasswordBox {

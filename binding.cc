@@ -206,7 +206,6 @@ bare_win_ui_exports(js_env_t *env, js_value_t *exports) {
   V("passwordBoxPasswordRevealMode", bare_win_ui_password_box_password_reveal_mode)
   V("passwordBoxPassword", bare_win_ui_password_box_password)
   V("passwordBoxPlaceholderText", bare_win_ui_password_box_placeholder_text)
-  V("passwordBoxPlaceholderForeground", bare_win_ui_password_box_placeholder_foreground)
 
   V("textBlockInit", bare_win_ui_text_block_init)
   V("textBlockText", bare_win_ui_text_block_text)

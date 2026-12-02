@@ -233,39 +233,3 @@ bare_win_ui_password_box_password_reveal_mode(js_env_t *env, js_callback_info_t 
 BARE_WIN_UI_PASSWORD_BOX_STRING(password, Password)
 BARE_WIN_UI_PASSWORD_BOX_STRING(placeholder_text, PlaceholderText)
 #undef BARE_WIN_UI_PASSWORD_BOX_STRING
-
-static js_value_t *
-bare_win_ui_password_box_placeholder_foreground(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, (void **) &state);
-  assert(err == 0);
-
-  assert(argc == 1 || argc == 2);
-
-  PasswordBox box = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &box) < 0) return nullptr;
-
-  js_value_t *result = nullptr;
-
-  try {
-    if (argc == 1) {
-      result = bare_win_ui__from_object(env, state, box.PlaceholderForeground());
-    } else {
-      Brush brush = nullptr;
-      if (!bare_win_ui__read_nullable(env, state, argv[1], "placeholderForeground", &brush)) return nullptr;
-
-      box.PlaceholderForeground(brush);
-    }
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
-
-    return nullptr;
-  }
-
-  return result;
-}
