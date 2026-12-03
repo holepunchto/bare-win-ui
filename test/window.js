@@ -1,7 +1,6 @@
 const { test } = require('bare-tap')
-const { afterAnimationFrame } = require('bare-animation-frame')
 const { Application, Canvas, DisplayArea, Win32Interop, Window } = require('..')
-const { mount } = require('./helpers')
+const { mount, afterAnimationFrame } = require('./helpers')
 
 test('sets the title', (t) => {
   const window = new Window()

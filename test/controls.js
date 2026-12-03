@@ -1,6 +1,4 @@
 const { test } = require('bare-tap')
-const { afterAnimationFrame } = require('bare-animation-frame')
-const Pointer = require('bare-pointer')
 const {
   Canvas,
   Control,
@@ -11,7 +9,7 @@ const {
   TextBox,
   ToggleSwitch
 } = require('..')
-const { mount } = require('./helpers')
+const { mount, Pointer, afterAnimationFrame } = require('./helpers')
 
 test('sets the text of a text box', (t) => {
   const box = new TextBox()

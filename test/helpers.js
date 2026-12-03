@@ -1,5 +1,19 @@
-const { afterAnimationFrame } = require('bare-animation-frame')
-const { Window } = require('..')
+const user32 = require('bare-user32')
+const { CompositionTarget, Win32Interop, Window } = require('..')
+
+const {
+  GA_ROOT,
+  SM_XVIRTUALSCREEN,
+  SM_YVIRTUALSCREEN,
+  SM_CXVIRTUALSCREEN,
+  SM_CYVIRTUALSCREEN,
+  INPUT_MOUSE,
+  MOUSEEVENTF_MOVE,
+  MOUSEEVENTF_LEFTDOWN,
+  MOUSEEVENTF_LEFTUP,
+  MOUSEEVENTF_ABSOLUTE,
+  MOUSEEVENTF_VIRTUALDESK
+} = user32.constants
 
 let window = null
 
@@ -17,7 +31,145 @@ exports.mount = async function mount(t, content) {
   })
 
   // XAML only lays out and draws new content on its next frame.
-  await afterAnimationFrame()
+  await exports.afterAnimationFrame()
 
   return window
+}
+
+// The frame after the next one only starts once the next one, which has every
+// change made before the call, has been laid out and drawn. The rendering event
+// is raised once per frame, before it is rendered.
+exports.afterAnimationFrame = function afterAnimationFrame() {
+  return new Promise((resolve) => {
+    let frames = 2
+
+    CompositionTarget.on('rendering', onrendering)
+
+    function onrendering() {
+      if (--frames > 0) return
+
+      CompositionTarget.off('rendering', onrendering)
+
+      resolve()
+    }
+  })
+}
+
+// One simulated mouse, driven through the input queue of the system. Points are
+// in the coordinates of the element they are given for, and default to its
+// middle.
+exports.Pointer = class Pointer {
+  constructor() {
+    this._pressed = false
+  }
+
+  async down(element, x, y) {
+    if (this._pressed) throw new Error('Pointer is already down')
+
+    await reach(element, x, y)
+
+    send({ flags: MOUSEEVENTF_LEFTDOWN })
+
+    this._pressed = true
+
+    await exports.afterAnimationFrame()
+  }
+
+  async move(element, x, y) {
+    if (!this._pressed) throw new Error('Pointer is not down')
+
+    moveTo(element, x, y)
+
+    await exports.afterAnimationFrame()
+  }
+
+  async up() {
+    if (!this._pressed) throw new Error('Pointer is not down')
+
+    this._release()
+
+    await exports.afterAnimationFrame()
+  }
+
+  async tap(element, x, y) {
+    await this.down(element, x, y)
+    await this.up()
+  }
+
+  destroy() {
+    if (this._pressed) this._release()
+  }
+
+  _release() {
+    send({ flags: MOUSEEVENTF_LEFTUP })
+
+    this._pressed = false
+  }
+}
+
+// Another window can be in front of the point, so the window of the element is
+// brought to the foreground first, and the pointer is then moved over the
+// element so that it sees the pointer enter before the press.
+async function reach(element, x, y) {
+  for (let frames = 0; covered(element, x, y); frames++) {
+    if (frames === 60) throw new Error('The element is covered at the point')
+
+    await exports.afterAnimationFrame()
+  }
+
+  moveTo(element, x, y)
+
+  await exports.afterAnimationFrame()
+}
+
+function covered(element, x, y) {
+  const { window, screen } = locate(element, x, y)
+  const top = user32.windowFromPoint(screen.x, screen.y)
+
+  if (top !== null && user32.getAncestor(top, GA_ROOT) === window) return false
+
+  user32.setForegroundWindow(window)
+
+  return true
+}
+
+function moveTo(element, x, y) {
+  send({
+    ...normalize(locate(element, x, y).screen),
+    flags: MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE | MOUSEEVENTF_VIRTUALDESK
+  })
+}
+
+function send(mi) {
+  const sent = user32.sendInput([{ type: INPUT_MOUSE, mi }])
+
+  if (sent === 0) throw new Error('Input was blocked')
+}
+
+function locate(element, x = element.actualWidth / 2, y = element.actualHeight / 2) {
+  const root = element.xamlRoot
+  const scale = root.rasterizationScale
+  const point = element.transformToVisual(null).transformPoint(x, y)
+  const window = Win32Interop.getWindowFromWindowId(root.contentIslandEnvironment.appWindowId)
+
+  const screen = user32.clientToScreen(
+    window,
+    Math.round(point.x * scale),
+    Math.round(point.y * scale)
+  )
+
+  return { window, screen }
+}
+
+// Absolute input is given in units of 1/65536 of the virtual screen.
+function normalize(screen) {
+  const left = user32.getSystemMetrics(SM_XVIRTUALSCREEN)
+  const top = user32.getSystemMetrics(SM_YVIRTUALSCREEN)
+  const width = user32.getSystemMetrics(SM_CXVIRTUALSCREEN)
+  const height = user32.getSystemMetrics(SM_CYVIRTUALSCREEN)
+
+  return {
+    dx: Math.round(((screen.x - left + 0.5) * 65536) / width),
+    dy: Math.round(((screen.y - top + 0.5) * 65536) / height)
+  }
 }

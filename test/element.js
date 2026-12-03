@@ -1,8 +1,6 @@
 const { test } = require('bare-tap')
-const { afterAnimationFrame } = require('bare-animation-frame')
-const Pointer = require('bare-pointer')
 const { Canvas, FrameworkElement, SolidColorBrush, TextBlock } = require('..')
-const { mount } = require('./helpers')
+const { mount, Pointer, afterAnimationFrame } = require('./helpers')
 
 const { HORIZONTAL_ALIGNMENT, VERTICAL_ALIGNMENT, ELEMENT_THEME } = FrameworkElement
 

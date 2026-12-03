@@ -1,7 +1,6 @@
 const { test } = require('bare-tap')
-const { afterAnimationFrame } = require('bare-animation-frame')
 const { Canvas, FrameworkElement, ScrollViewer } = require('..')
-const { mount } = require('./helpers')
+const { mount, afterAnimationFrame } = require('./helpers')
 
 const { SCROLL_MODE, SCROLL_BAR_VISIBILITY } = ScrollViewer
 
