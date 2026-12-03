@@ -6,7 +6,7 @@ find_package(cmake-prelude REQUIRED PATHS node_modules/cmake-prelude)
 
 project(bare_win_ui C CXX)
 
-fetch_package("github:holepunchto/bare@1.38.0")
+fetch_package("github:holepunchto/bare@1.40.0")
 fetch_package("github:holepunchto/libpath#a68d099")
 
 include(cmake/windows-app-sdk.cmake)

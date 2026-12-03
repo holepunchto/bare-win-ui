@@ -1,4 +1,5 @@
 const { test } = require('bare-tap')
+const { afterAnimationFrame } = require('bare-animation-frame')
 const { Application, Canvas, DisplayArea, Win32Interop, Window } = require('..')
 const { mount } = require('./helpers')
 
@@ -135,4 +136,15 @@ test('closes a second window', async (t) => {
   window.close()
 
   t.pass('the app is still running')
+})
+
+test('a timer set from a XAML callback fires on time', async (t) => {
+  // The frame resolves from a XAML callback, outside the loop of the runtime.
+  await afterAnimationFrame()
+
+  const start = Date.now()
+
+  await new Promise((resolve) => setTimeout(resolve, 100))
+
+  t.ok(Date.now() - start < 1000, `fired after ${Date.now() - start} ms`)
 })
