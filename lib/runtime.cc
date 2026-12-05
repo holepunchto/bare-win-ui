@@ -25,6 +25,7 @@ static bare_t *bare;
 
 static DispatcherQueue bare__dispatcher = nullptr;
 static std::atomic<bool> bare__running = true;
+static bool bare__exited = false;
 static std::thread bare__poller;
 
 static void
@@ -72,7 +73,9 @@ bare__on_poller_thread(void) {
     auto pending = true;
     int timeout;
 
-    bare__dispatcher.TryEnqueue([&]() {
+    // The queue stops taking work once it shuts down, which leaves nothing to
+    // wait for.
+    auto enqueued = bare__dispatcher.TryEnqueue([&]() {
       int err;
 
       std::unique_lock guard(lock);
@@ -86,6 +89,8 @@ bare__on_poller_thread(void) {
 
       condition.notify_one();
     });
+
+    if (!enqueued) break;
 
     condition.wait(guard, [&] { return pending == false; });
 
@@ -108,8 +113,10 @@ bare__terminate(void) {
   err = uv_async_send(&bare__shutdown);
   assert(err == 0);
 
-  err = bare_terminate(bare);
-  assert(err == 0);
+  if (!bare__exited) {
+    err = bare_terminate(bare);
+    assert(err == 0);
+  }
 
   bare__running = false;
 
@@ -117,8 +124,10 @@ bare__terminate(void) {
 
   bare__poller.join();
 
-  err = bare_run(bare, UV_RUN_DEFAULT);
-  assert(err == 0);
+  if (!bare__exited) {
+    err = bare_run(bare, UV_RUN_DEFAULT);
+    assert(err == 0);
+  }
 
   int exit_code;
   err = bare_teardown(bare, UV_RUN_DEFAULT, &exit_code);
@@ -133,6 +142,14 @@ bare__terminate(void) {
   uv_thread_join(&bare__platform_thread);
 
   if (exit_code != 0) _exit(exit_code);
+}
+
+static void
+bare__on_exit(bare_t *bare, void *data) {
+  bare__exited = true;
+  bare__running = false;
+
+  Application::Current().Exit();
 }
 
 static void
@@ -287,6 +304,9 @@ main(int argc, char *argv[]) {
   assert(err == 0);
 
   err = bare_setup(bare__loop, bare__platform, nullptr, argc, const_cast<const char **>(argv), nullptr, &bare);
+  assert(err == 0);
+
+  err = bare_on_exit(bare, bare__on_exit, nullptr);
   assert(err == 0);
 
   bare__try_bootstrap_runtime();
