@@ -97,13 +97,13 @@ bare_win_ui_canvas_set_left_typed(js_value_t *receiver, uint32_t bare_tag, doubl
   err = js_get_typed_callback_info(info, NULL, (void **) &state);
   assert(err == 0);
 
-  auto element = bare_winrt_object(state->registry, bare_tag).try_as<UIElement>();
-
-  if (element == nullptr) return;
+  UIElement element = nullptr;
+  if (!bare_win_ui__read_typed(info, state, bare_tag, &element)) return;
 
   try {
     Canvas::SetLeft(element, length);
-  } catch (hresult_error const &) {
+  } catch (hresult_error const &error) {
+    bare_win_ui__throw_typed_error(info, error);
   }
 }
 
@@ -178,13 +178,13 @@ bare_win_ui_canvas_set_top_typed(js_value_t *receiver, uint32_t bare_tag, double
   err = js_get_typed_callback_info(info, NULL, (void **) &state);
   assert(err == 0);
 
-  auto element = bare_winrt_object(state->registry, bare_tag).try_as<UIElement>();
-
-  if (element == nullptr) return;
+  UIElement element = nullptr;
+  if (!bare_win_ui__read_typed(info, state, bare_tag, &element)) return;
 
   try {
     Canvas::SetTop(element, length);
-  } catch (hresult_error const &) {
+  } catch (hresult_error const &error) {
+    bare_win_ui__throw_typed_error(info, error);
   }
 }
 

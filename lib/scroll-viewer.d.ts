@@ -1,12 +1,9 @@
-import { tag, handle, Handle, Wrapper } from 'bare-winrt-registry'
+import WinUIContentControl = require('./content-control')
 import WinUIFrameworkElement = require('./framework-element')
-import WinUIUIElement = require('./ui-element')
+import WinUIScrollViewerViewChangedEventArgs = require('./scroll-viewer-view-changed-event-args')
 
-/** An element that scrolls its content, as a `ScrollViewer`. It does not report pointer events. */
-interface WinUIScrollViewer extends WinUIFrameworkElement<WinUIScrollViewer.Events> {
-  get content(): WinUIUIElement | null
-  set content(content: Wrapper | null)
-
+/** An element that scrolls its content, as a `ScrollViewer`. */
+interface WinUIScrollViewer extends WinUIContentControl<WinUIScrollViewer.Events> {
   readonly horizontalOffset: number
 
   readonly verticalOffset: number
@@ -23,46 +20,40 @@ interface WinUIScrollViewer extends WinUIFrameworkElement<WinUIScrollViewer.Even
 
   readonly scrollableHeight: number
 
-  /** A `SCROLL_MODE` constant. */
+  /** A `ScrollMode` value. */
   horizontalScrollMode: number
 
+  /** A `ScrollMode` value. */
   verticalScrollMode: number
 
-  /** A `SCROLL_BAR_VISIBILITY` constant. */
+  /** A `ScrollBarVisibility` value. */
   horizontalScrollBarVisibility: number
 
+  /** A `ScrollBarVisibility` value. */
   verticalScrollBarVisibility: number
 
   /** Scroll and zoom. Pass `null` to leave an offset or the zoom as it is. Returns whether it worked. */
   changeView(
     horizontalOffset: number | null,
     verticalOffset: number | null,
-    zoomFactor?: number | null,
-    disableAnimation?: boolean
+    zoomFactor: number | null
+  ): boolean
+  changeView(
+    horizontalOffset: number | null,
+    verticalOffset: number | null,
+    zoomFactor: number | null,
+    disableAnimation: boolean
   ): boolean
 }
 
 declare class WinUIScrollViewer {
   constructor()
-
-  static readonly SCROLL_MODE: {
-    readonly DISABLED: number
-    readonly ENABLED: number
-    readonly AUTO: number
-  }
-
-  static readonly SCROLL_BAR_VISIBILITY: {
-    readonly DISABLED: number
-    readonly AUTO: number
-    readonly HIDDEN: number
-    readonly VISIBLE: number
-  }
 }
 
 declare namespace WinUIScrollViewer {
-  export interface Events {
+  export interface Events extends WinUIFrameworkElement.Events {
     /** The view scrolled. Read the offsets from the viewer. */
-    viewChanged: [event: { isIntermediate: boolean }]
+    viewChanged: [args: WinUIScrollViewerViewChangedEventArgs]
   }
 }
 

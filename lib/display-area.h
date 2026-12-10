@@ -49,9 +49,7 @@ bare_win_ui_display_area_get_from_window_id(js_env_t *env, js_callback_info_t *i
   assert(argc == 2);
 
   uint64_t id;
-  bool lossless;
-  err = js_get_value_bigint_uint64(env, argv[0], &id, &lossless);
-  if (err < 0) return nullptr;
+  if (!bare_win_ui__read_bigint(env, argv[0], "windowId", &id)) return nullptr;
 
   int32_t fallback;
   if (!bare_win_ui__read_int32(env, argv[1], "fallback", &fallback)) return nullptr;

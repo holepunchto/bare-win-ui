@@ -1,5 +1,16 @@
 const { test } = require('bare-tap')
-const { FontFamily, Run, SolidColorBrush, TextBlock, text } = require('..')
+const {
+  FontFamily,
+  FontStyle,
+  Run,
+  SolidColorBrush,
+  TextAlignment,
+  TextBlock,
+  TextDecorations,
+  TextTrimming,
+  TextWrapping
+} = require('..')
+const { collect } = require('./helpers')
 
 test('sets the text of a text block', (t) => {
   const block = new TextBlock()
@@ -17,46 +28,56 @@ test('sets how a text block lays out its text', (t) => {
   block.fontSize = 20
   block.lineHeight = 30
   block.maxLines = 2
-  block.textAlignment = TextBlock.TEXT_ALIGNMENT.CENTER
-  block.textWrapping = TextBlock.TEXT_WRAPPING.WRAP
-  block.textTrimming = TextBlock.TEXT_TRIMMING.CHARACTER_ELLIPSIS
+  block.textAlignment = TextAlignment.Center
+  block.textWrapping = TextWrapping.Wrap
+  block.textTrimming = TextTrimming.CharacterEllipsis
 
   t.equal(block.fontSize, 20, 'font size')
   t.equal(block.lineHeight, 30, 'line height')
   t.equal(block.maxLines, 2, 'lines')
-  t.equal(block.textAlignment, TextBlock.TEXT_ALIGNMENT.CENTER, 'alignment')
-  t.equal(block.textWrapping, TextBlock.TEXT_WRAPPING.WRAP, 'wrapping')
-  t.equal(block.textTrimming, TextBlock.TEXT_TRIMMING.CHARACTER_ELLIPSIS, 'trimming')
+  t.equal(block.textAlignment, TextAlignment.Center, 'alignment')
+  t.equal(block.textWrapping, TextWrapping.Wrap, 'wrapping')
+  t.equal(block.textTrimming, TextTrimming.CharacterEllipsis, 'trimming')
 })
 
 test('wraps to the width it is given', (t) => {
   const block = new TextBlock()
 
   block.text = 'A string long enough to wrap onto more than one line when it is narrow'
-  block.textWrapping = TextBlock.TEXT_WRAPPING.WRAP
+  block.textWrapping = TextWrapping.Wrap
 
-  block.measure({ width: 1000, height: Infinity })
+  block.measure(1000, Infinity)
 
   const wide = block.desiredSize.height
 
-  block.measure({ width: 100, height: Infinity })
+  block.measure(100, Infinity)
 
   t.ok(block.desiredSize.height > wide)
 })
 
-test('keeps the font family and brush wrappers', (t) => {
+test('reads back a font family and brush whose wrappers are gone', async (t) => {
   const block = new TextBlock()
-  const family = new FontFamily({ familyName: 'Consolas' })
-  const brush = new SolidColorBrush()
 
-  t.equal(family.source, 'Consolas', 'the family name')
+  const { family, brush } = style(block)
+
+  await collect(family)
+  await collect(brush)
+
+  t.ok(block.fontFamily instanceof FontFamily, 'a font family')
+  t.equal(block.fontFamily.source, 'Consolas', 'the family name')
+  t.ok(block.foreground instanceof SolidColorBrush, 'a solid color brush')
+  t.deepStrictEqual(block.foreground.color, { a: 255, r: 10, g: 20, b: 30 }, 'the colour')
+})
+
+function style(block) {
+  const family = new FontFamily('Consolas')
+  const brush = new SolidColorBrush({ a: 255, r: 10, g: 20, b: 30 })
 
   block.fontFamily = family
   block.foreground = brush
 
-  t.ok(block.fontFamily === family, 'same family wrapper')
-  t.ok(block.foreground === brush, 'same brush wrapper')
-})
+  return { family: new WeakRef(family), brush: new WeakRef(brush) }
+}
 
 test('shows runs of styled text', (t) => {
   const block = new TextBlock()
@@ -64,16 +85,17 @@ test('shows runs of styled text', (t) => {
 
   run.text = 'Bold'
   run.fontSize = 18
-  run.fontWeight = 700
-  run.fontStyle = Run.FONT_STYLE.ITALIC
+  run.fontWeight = { weight: 700 }
+  run.fontStyle = FontStyle.Italic
   run.characterSpacing = 100
-  run.textDecorations = Run.TEXT_DECORATIONS.UNDERLINE
+  run.textDecorations = TextDecorations.Underline
 
   t.equal(run.text, 'Bold', 'text')
   t.equal(run.fontSize, 18, 'font size')
-  t.equal(run.fontWeight, 700, 'weight')
-  t.equal(run.fontStyle, Run.FONT_STYLE.ITALIC, 'style')
+  t.deepStrictEqual(run.fontWeight, { weight: 700 }, 'weight')
+  t.equal(run.fontStyle, FontStyle.Italic, 'style')
   t.equal(run.characterSpacing, 100, 'spacing')
+  t.equal(run.textDecorations, TextDecorations.Underline, 'decorations')
 
   block.inlines.append(run)
 
@@ -86,22 +108,19 @@ test('shows runs of styled text', (t) => {
 })
 
 test('sets the colour of a brush', (t) => {
-  const brush = new SolidColorBrush({ color: { r: 10, g: 20, b: 30 } })
+  const brush = new SolidColorBrush({ a: 255, r: 10, g: 20, b: 30 })
 
-  t.deepStrictEqual(brush.color, { a: 255, r: 10, g: 20, b: 30 }, 'opaque by default')
+  t.deepStrictEqual(brush.color, { a: 255, r: 10, g: 20, b: 30 }, 'the colour')
 
-  brush.color = { a: 128, b: 255 }
+  brush.color = { a: 128, r: 0, g: 0, b: 255 }
 
-  t.deepStrictEqual(brush.color, { a: 128, r: 0, g: 0, b: 255 }, 'left out is 0')
-})
+  t.deepStrictEqual(brush.color, { a: 128, r: 0, g: 0, b: 255 }, 'changed')
 
-test('measures text', (t) => {
-  const short = text.measure('Hello')
-  const long = text.measure('Hello, world')
-
-  t.ok(short.width > 0 && short.height > 0, 'has a size')
-  t.equal(short.lines, 1, 'one line')
-  t.ok(long.width > short.width, 'wider when longer')
-  t.ok(text.measure('Hello, world', {}, long.width / 2).lines > 1, 'wraps')
-  t.ok(text.measure('Hello', { size: 40 }).height > short.height, 'taller when larger')
+  t.throws(
+    () => {
+      brush.color = { a: 128, b: 255 }
+    },
+    TypeError,
+    'every component is required'
+  )
 })

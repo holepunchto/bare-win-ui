@@ -18,6 +18,7 @@
     "index.js",
     "index.d.ts",
     "runtime.js",
+    "harness.js",
     "binding.cc",
     "binding.js",
     "CMakeLists.txt",
@@ -43,7 +44,7 @@
   "homepage": "https://github.com/holepunchto/bare-win-ui#readme",
   "dependencies": {
     "bare-events": "^2.8.2",
-    "bare-winrt-registry": "^0.1.0",
+    "bare-winrt-registry": "^0.2.0",
     "require-asset": "^1.1.0"
   },
   "peerDependencies": {
@@ -55,7 +56,7 @@
     }
   },
   "devDependencies": {
-    "bare-native-test": "^0.2.0",
+    "bare-native-test": "^0.3.0",
     "bare-tap": "^1.1.0",
     "bare-user32": "^0.1.1",
     "cmake-bare": "^1.18.0",

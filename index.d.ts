@@ -10,7 +10,7 @@ import TextBox = require('./lib/text-box')
 import PasswordBox = require('./lib/password-box')
 import ProgressRing = require('./lib/progress-ring')
 import ToggleSwitch = require('./lib/toggle-switch')
-import * as FocusManager from './lib/focus-manager'
+import FocusManager = require('./lib/focus-manager')
 import Image = require('./lib/image')
 import ImageSource = require('./lib/image-source')
 import BitmapSource = require('./lib/bitmap-source')
@@ -22,10 +22,10 @@ import Brush = require('./lib/brush')
 import SolidColorBrush = require('./lib/solid-color-brush')
 import WebView2 = require('./lib/web-view2')
 import Window = require('./lib/window')
-import * as Win32Interop from './lib/win32-interop'
+import Win32Interop = require('./lib/win32-interop')
 import AppWindow = require('./lib/app-window')
 import Application = require('./lib/application')
-import * as Clipboard from './lib/clipboard'
+import Clipboard = require('./lib/clipboard')
 import CompositionTarget = require('./lib/composition-target')
 import ContentDialog = require('./lib/content-dialog')
 import ContentIslandEnvironment = require('./lib/content-island-environment')
@@ -39,8 +39,6 @@ import InputSystemCursor = require('./lib/input-system-cursor')
 import IInspectable = require('./lib/object')
 import UISettings = require('./lib/ui-settings')
 import XamlRoot = require('./lib/xaml-root')
-import * as constants from './lib/constants'
-import * as text from './lib/text'
 import Compositor = require('./lib/compositor')
 import CompositionObject = require('./lib/composition-object')
 import Visual = require('./lib/visual')
@@ -67,6 +65,31 @@ import CompositionClip = require('./lib/composition-clip')
 import CompositionGeometricClip = require('./lib/composition-geometric-clip')
 import ElementCompositionPreview = require('./lib/element-composition-preview')
 import PackageManager = require('./lib/package-manager')
+import AddPackageOptions = require('./lib/add-package-options')
+import CanvasDevice = require('./lib/canvas-device')
+import CompositionStrokeDashArray = require('./lib/composition-stroke-dash-array')
+import ContentControl = require('./lib/content-control')
+import DeploymentResult = require('./lib/deployment-result')
+import ExceptionRoutedEventArgs = require('./lib/exception-routed-event-args')
+import FindNextElementOptions = require('./lib/find-next-element-options')
+import Inline = require('./lib/inline')
+import InputScope = require('./lib/input-scope')
+import InputScopeName = require('./lib/input-scope-name')
+import InputScopeNameVector = require('./lib/input-scope-name-vector')
+import KeyRoutedEventArgs = require('./lib/key-routed-event-args')
+import Pointer = require('./lib/pointer')
+import PointerPoint = require('./lib/pointer-point')
+import PointerRoutedEventArgs = require('./lib/pointer-routed-event-args')
+import RenderingEventArgs = require('./lib/rendering-event-args')
+import ResourceDictionary = require('./lib/resource-dictionary')
+import RoutedEventArgs = require('./lib/routed-event-args')
+import ScrollViewerViewChangedEventArgs = require('./lib/scroll-viewer-view-changed-event-args')
+import StandardDataFormats = require('./lib/standard-data-formats')
+import TextBoxTextChangingEventArgs = require('./lib/text-box-text-changing-event-args')
+import TextChangedEventArgs = require('./lib/text-changed-event-args')
+import TextElement = require('./lib/text-element')
+import WindowSizeChangedEventArgs = require('./lib/window-size-changed-event-args')
+import XamlRootChangedEventArgs = require('./lib/xaml-root-changed-event-args')
 
 export {
   DependencyObject,
@@ -110,8 +133,6 @@ export {
   IInspectable,
   UISettings,
   XamlRoot,
-  constants,
-  text,
   Compositor,
   CompositionObject,
   Visual,
@@ -137,5 +158,61 @@ export {
   CompositionClip,
   CompositionGeometricClip,
   ElementCompositionPreview,
-  PackageManager
+  PackageManager,
+  AddPackageOptions,
+  CanvasDevice,
+  CompositionStrokeDashArray,
+  ContentControl,
+  DeploymentResult,
+  ExceptionRoutedEventArgs,
+  FindNextElementOptions,
+  Inline,
+  InputScope,
+  InputScopeName,
+  InputScopeNameVector,
+  KeyRoutedEventArgs,
+  Pointer,
+  PointerPoint,
+  PointerRoutedEventArgs,
+  RenderingEventArgs,
+  ResourceDictionary,
+  RoutedEventArgs,
+  ScrollViewerViewChangedEventArgs,
+  StandardDataFormats,
+  TextBoxTextChangingEventArgs,
+  TextChangedEventArgs,
+  TextElement,
+  WindowSizeChangedEventArgs,
+  XamlRootChangedEventArgs
 }
+
+export {
+  ContentDialogButton,
+  ContentDialogResult,
+  PasswordRevealMode,
+  ScrollBarVisibility,
+  ScrollMode,
+  DispatcherShutdownMode,
+  ElementTheme,
+  FocusState,
+  HorizontalAlignment,
+  TextAlignment,
+  LineStackingStrategy,
+  TextTrimming,
+  TextWrapping,
+  VerticalAlignment,
+  FocusNavigationDirection,
+  InputScopeNameValue,
+  Stretch,
+  InputSystemCursorShape,
+  PointerDeviceType,
+  DisplayAreaFallback,
+  CanvasArcSize,
+  CanvasFigureLoop,
+  CanvasSweepDirection,
+  DataPackageOperation,
+  DeploymentProgressState,
+  VirtualKey,
+  FontStyle,
+  TextDecorations
+} from './lib/enums'

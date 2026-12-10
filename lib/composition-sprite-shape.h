@@ -161,49 +161,97 @@ bare_win_ui_composition_sprite_shape_stroke_thickness(js_env_t *env, js_callback
   return result;
 }
 
-static js_value_t *
-bare_win_ui_composition_sprite_shape_stroke_dash_array(js_env_t *env, js_callback_info_t *info) {
-  int err;
+BARE_WIN_UI_GETTER(
+  bare_win_ui_composition_sprite_shape_stroke_dash_array,
+  CompositionSpriteShape,
+  bare_win_ui__from_object(env, state, self.StrokeDashArray())
+)
 
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
+BARE_WIN_UI_GETTER(
+  bare_win_ui_composition_stroke_dash_array_size,
+  CompositionStrokeDashArray,
+  bare_win_ui__from_uint32(env, self.Size())
+)
 
-  size_t argc = 2;
-  js_value_t *argv[2];
+BARE_WIN_UI_METHOD(
+  bare_win_ui_composition_stroke_dash_array_get_at,
+  CompositionStrokeDashArray,
+  1,
+  uint32_t index;
+  if (!bare_win_ui__read_uint32(env, argv[1], "index", &index)) return nullptr;
 
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
+  result = bare_win_ui__from_double(env, self.GetAt(index));
+)
 
-  assert(argc == 2);
+BARE_WIN_UI_METHOD(
+  bare_win_ui_composition_stroke_dash_array_index_of,
+  CompositionStrokeDashArray,
+  1,
+  float value;
+  if (!bare_win_ui__read_float(env, argv[1], "value", &value)) return nullptr;
 
-  CompositionSpriteShape shape = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &shape) < 0) return nullptr;
+  uint32_t index;
 
-  try {
-    auto dashes = shape.StrokeDashArray();
+  if (self.IndexOf(value, index)) result = bare_win_ui__from_uint32(env, index);
+  else result = bare_win_ui__from_null(env);
+)
 
-    dashes.Clear();
+BARE_WIN_UI_METHOD(
+  bare_win_ui_composition_stroke_dash_array_set_at,
+  CompositionStrokeDashArray,
+  2,
+  uint32_t index;
+  if (!bare_win_ui__read_uint32(env, argv[1], "index", &index)) return nullptr;
 
-    uint32_t len;
-    err = js_get_array_length(env, argv[1], &len);
-    assert(err == 0);
+  float value;
+  if (!bare_win_ui__read_float(env, argv[2], "value", &value)) return nullptr;
 
-    for (uint32_t i = 0; i < len; i++) {
-      js_value_t *element;
-      err = js_get_element(env, argv[1], i, &element);
-      assert(err == 0);
+  self.SetAt(index, value);
+)
 
-      float value;
-      if (!bare_win_ui__read_float(env, element, "dash", &value)) return nullptr;
+BARE_WIN_UI_METHOD(
+  bare_win_ui_composition_stroke_dash_array_insert_at,
+  CompositionStrokeDashArray,
+  2,
+  uint32_t index;
+  if (!bare_win_ui__read_uint32(env, argv[1], "index", &index)) return nullptr;
 
-      dashes.Append(value);
-    }
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
+  float value;
+  if (!bare_win_ui__read_float(env, argv[2], "value", &value)) return nullptr;
 
-    return nullptr;
-  }
+  self.InsertAt(index, value);
+)
 
-  return nullptr;
-}
+BARE_WIN_UI_METHOD(
+  bare_win_ui_composition_stroke_dash_array_remove_at,
+  CompositionStrokeDashArray,
+  1,
+  uint32_t index;
+  if (!bare_win_ui__read_uint32(env, argv[1], "index", &index)) return nullptr;
+
+  self.RemoveAt(index);
+)
+
+BARE_WIN_UI_METHOD(
+  bare_win_ui_composition_stroke_dash_array_append,
+  CompositionStrokeDashArray,
+  1,
+  float value;
+  if (!bare_win_ui__read_float(env, argv[1], "value", &value)) return nullptr;
+
+  self.Append(value);
+)
+
+BARE_WIN_UI_METHOD(
+  bare_win_ui_composition_stroke_dash_array_remove_at_end,
+  CompositionStrokeDashArray,
+  0,
+  self.RemoveAtEnd();
+)
+
+BARE_WIN_UI_METHOD(
+  bare_win_ui_composition_stroke_dash_array_clear,
+  CompositionStrokeDashArray,
+  0,
+  self.Clear();
+)

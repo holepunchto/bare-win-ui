@@ -52,13 +52,13 @@ bare_win_ui_framework_element_width_typed(js_value_t *receiver, uint32_t bare_ta
   err = js_get_typed_callback_info(info, NULL, (void **) &state);
   assert(err == 0);
 
-  auto element = bare_winrt_object(state->registry, bare_tag).try_as<FrameworkElement>();
-
-  if (element == nullptr) return;
+  FrameworkElement element = nullptr;
+  if (!bare_win_ui__read_typed(info, state, bare_tag, &element)) return;
 
   try {
     element.Width(value);
-  } catch (hresult_error const &) {
+  } catch (hresult_error const &error) {
+    bare_win_ui__throw_typed_error(info, error);
   }
 }
 
@@ -109,121 +109,52 @@ bare_win_ui_framework_element_height_typed(js_value_t *receiver, uint32_t bare_t
   err = js_get_typed_callback_info(info, NULL, (void **) &state);
   assert(err == 0);
 
-  auto element = bare_winrt_object(state->registry, bare_tag).try_as<FrameworkElement>();
-
-  if (element == nullptr) return;
+  FrameworkElement element = nullptr;
+  if (!bare_win_ui__read_typed(info, state, bare_tag, &element)) return;
 
   try {
     element.Height(value);
-  } catch (hresult_error const &) {
+  } catch (hresult_error const &error) {
+    bare_win_ui__throw_typed_error(info, error);
   }
 }
 
-// A template takes the sizes it enforces from theme resources, and a control
-// overrides one by adding its own.
-static js_value_t *
-bare_win_ui_framework_element_resource(js_env_t *env, js_callback_info_t *info) {
-  int err;
+BARE_WIN_UI_PROPERTY(
+  bare_win_ui_framework_element_resources,
+  FrameworkElement,
+  bare_win_ui__from_object(env, state, self.Resources()),
+  ResourceDictionary value = nullptr;
+  if (!bare_win_ui__read_nullable(env, state, argv[1], "resources", &value)) return nullptr;
 
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
+  self.Resources(value);
+)
 
-  size_t argc = 3;
-  js_value_t *argv[3];
+BARE_WIN_UI_EVENTS(
+  bare_win_ui_framework_element_listen,
+  FrameworkElement,
+  BARE_WIN_UI_EVENT(ActualThemeChanged, "actualThemeChanged")
+  BARE_WIN_UI_EVENT(Loaded, "loaded")
+)
 
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 3);
-
-  FrameworkElement element = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &element) < 0) return nullptr;
-
-  hstring key;
-  if (!bare_win_ui__read_string(env, argv[1], "key", &key)) return nullptr;
-
+BARE_WIN_UI_PROPERTY(
+  bare_win_ui_framework_element_min_width,
+  FrameworkElement,
+  bare_win_ui__from_double(env, self.MinWidth()),
   double value;
-  if (!bare_win_ui__read_double(env, argv[2], "value", &value)) return nullptr;
+  if (!bare_win_ui__read_double(env, argv[1], "minWidth", &value)) return nullptr;
 
-  try {
-    element.Resources().Insert(box_value(key), box_value(value));
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
+  self.MinWidth(value);
+)
 
-    return nullptr;
-  }
+BARE_WIN_UI_PROPERTY(
+  bare_win_ui_framework_element_min_height,
+  FrameworkElement,
+  bare_win_ui__from_double(env, self.MinHeight()),
+  double value;
+  if (!bare_win_ui__read_double(env, argv[1], "minHeight", &value)) return nullptr;
 
-  return nullptr;
-}
-
-// A control's template asks for a larger minimum than a layout that measures
-// its text will ever give it.
-static js_value_t *
-bare_win_ui_framework_element_min_width(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 2);
-
-  FrameworkElement element = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &element) < 0) return nullptr;
-
-  double width;
-  if (!bare_win_ui__read_double(env, argv[1], "minWidth", &width)) return nullptr;
-
-  try {
-    element.MinWidth(width);
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
-
-    return nullptr;
-  }
-
-  return nullptr;
-}
-
-static js_value_t *
-bare_win_ui_framework_element_min_height(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 2);
-
-  FrameworkElement element = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &element) < 0) return nullptr;
-
-  double height;
-  if (!bare_win_ui__read_double(env, argv[1], "minHeight", &height)) return nullptr;
-
-  try {
-    element.MinHeight(height);
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
-
-    return nullptr;
-  }
-
-  return nullptr;
-}
+  self.MinHeight(value);
+)
 
 static js_value_t *
 bare_win_ui_framework_element_actual_width(js_env_t *env, js_callback_info_t *info) {

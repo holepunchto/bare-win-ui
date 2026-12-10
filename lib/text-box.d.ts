@@ -1,8 +1,13 @@
 import { Wrapper } from 'bare-winrt-registry'
 import WinUIBrush = require('./brush')
 import WinUIControl = require('./control')
+import WinUIFrameworkElement = require('./framework-element')
+import WinUIInputScope = require('./input-scope')
+import WinUIRoutedEventArgs = require('./routed-event-args')
+import WinUITextBoxTextChangingEventArgs = require('./text-box-text-changing-event-args')
+import WinUITextChangedEventArgs = require('./text-changed-event-args')
 
-/** A box for editing text, as a `TextBox`. It does not report pointer events. */
+/** A box for editing text, as a `TextBox`. */
 interface WinUITextBox extends WinUIControl<WinUITextBox.Events> {
   text: string
 
@@ -11,7 +16,7 @@ interface WinUITextBox extends WinUIControl<WinUITextBox.Events> {
 
   /** The brush the placeholder is drawn with. */
   get placeholderForeground(): WinUIBrush | null
-  set placeholderForeground(brush: Wrapper | null)
+  set placeholderForeground(value: Wrapper | null)
 
   isReadOnly: boolean
 
@@ -24,57 +29,27 @@ interface WinUITextBox extends WinUIControl<WinUITextBox.Events> {
 
   selectionLength: number
 
-  /** A `TEXT_WRAPPING` constant. */
+  /** A `TextWrapping` value. */
   textWrapping: number
 
-  /** What the touch keyboard offers, as an `INPUT_SCOPE_NAME_VALUE` constant. */
-  set inputScope(value: number)
+  /** What the touch keyboard offers. */
+  get inputScope(): WinUIInputScope | null
+  set inputScope(value: Wrapper | null)
 
-  /** A `TEXT_ALIGNMENT` constant. */
+  /** A `TextAlignment` value. */
   textAlignment: number
 }
 
 declare class WinUITextBox {
   constructor()
-
-  static readonly TEXT_WRAPPING: {
-    readonly NO_WRAP: number
-    readonly WRAP: number
-    readonly WRAP_WHOLE_WORDS: number
-  }
-
-  static readonly INPUT_SCOPE_NAME_VALUE: {
-    readonly DEFAULT: number
-    readonly URL: number
-    readonly EMAIL_SMTP_ADDRESS: number
-    readonly NUMBER: number
-    readonly TELEPHONE_NUMBER: number
-    readonly DIGITS: number
-    readonly CURRENCY_AMOUNT: number
-  }
-
-  static readonly TEXT_ALIGNMENT: {
-    readonly CENTER: number
-    readonly LEFT: number
-    readonly START: number
-    readonly RIGHT: number
-    readonly END: number
-    readonly JUSTIFY: number
-  }
 }
 
 declare namespace WinUITextBox {
-  export interface Events {
+  export interface Events extends WinUIFrameworkElement.Events {
     /** The text is changing, before it is drawn. */
-    textChanging: []
-    textChanged: []
-    selectionChanged: []
-    gotFocus: []
-    lostFocus: []
-
-    /** A key was pressed. `key` is a `VirtualKey` number. */
-    keyDown: [event: { key: number }]
-    loaded: []
+    textChanging: [args: WinUITextBoxTextChangingEventArgs]
+    textChanged: [args: WinUITextChangedEventArgs]
+    selectionChanged: [args: WinUIRoutedEventArgs]
   }
 }
 

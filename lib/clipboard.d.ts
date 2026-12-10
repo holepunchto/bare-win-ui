@@ -1,14 +1,20 @@
-import WinUIDataPackage = require('./data-package')
+import { Wrapper } from 'bare-winrt-registry'
 import WinUIDataPackageView = require('./data-package-view')
 
-/** What is on the clipboard, or `null`. */
-export function getContent(): WinUIDataPackageView | null
+/** The system clipboard, as `Clipboard`. Every member is static. */
+declare class WinUIClipboard {
+  protected constructor()
 
-export function setContent(dataPackage: WinUIDataPackage): void
+  /** What is on the clipboard. */
+  static getContent(): WinUIDataPackageView | null
 
-export function clear(): void
+  /** Put a `DataPackage` on the clipboard. */
+  static setContent(content: Wrapper | null): typeof WinUIClipboard
 
-/** Keep the data on the clipboard after the app exits. */
-export function flush(): void
+  static clear(): typeof WinUIClipboard
 
-export { WinUIDataPackage as DataPackage }
+  /** Keep the data on the clipboard after the app exits. */
+  static flush(): typeof WinUIClipboard
+}
+
+export = WinUIClipboard

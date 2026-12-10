@@ -1,19 +1,31 @@
+import { PointInt32, SizeInt32 } from './structs'
 import WinUIObject = require('./object')
 
 /** A window as the system sees it, in physical pixels, as an `AppWindow`. */
 interface WinUIAppWindow extends WinUIObject {
-  /** The number the system knows the window by. */
+  /** The `WindowId` the system knows the window by. */
   readonly id: bigint
 
-  readonly size: { width: number; height: number }
+  /** The size of the whole window. */
+  readonly size: SizeInt32
 
-  readonly position: { x: number; y: number }
+  /** The size of the client area of the window. */
+  readonly clientSize: SizeInt32
+
+  readonly position: PointInt32
 
   readonly isVisible: boolean
 
-  show(activateWindow?: boolean): this
+  show(): this
+  show(activateWindow: boolean): this
 
   hide(): this
+
+  /** Resize the whole window. */
+  resize(width: number, height: number): this
+
+  /** Resize the client area of the window. */
+  resizeClient(width: number, height: number): this
 }
 
 declare class WinUIAppWindow {

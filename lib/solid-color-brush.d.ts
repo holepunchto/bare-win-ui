@@ -1,13 +1,14 @@
+import { Color } from './structs'
 import WinUIBrush = require('./brush')
 
-/** A brush that paints one colour, as a `SolidColorBrush`. A component that is left out is 0, except `a`, which is 255. */
+/** A brush that paints one colour, as a `SolidColorBrush`. */
 interface WinUISolidColorBrush extends WinUIBrush {
-  get color(): { a: number; r: number; g: number; b: number }
-  set color(color: Partial<{ a: number; r: number; g: number; b: number }>)
+  color: Color
 }
 
 declare class WinUISolidColorBrush {
-  constructor(opts?: { color?: Partial<{ a: number; r: number; g: number; b: number }> | null })
+  constructor()
+  constructor(color: Color)
 }
 
 export = WinUISolidColorBrush

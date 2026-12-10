@@ -1,15 +1,14 @@
-import { tag, handle, Handle, Wrapper } from 'bare-winrt-registry'
-import WinUIObject = require('./object')
+import { Wrapper } from 'bare-winrt-registry'
+import WinUICompositionObject = require('./composition-object')
 import WinUICompositionShape = require('./composition-shape')
 
 /** The shapes of a shape visual, as a `CompositionShapeCollection`. */
-interface WinUICompositionShapeCollection extends WinUIObject {
+interface WinUICompositionShapeCollection extends WinUICompositionObject {
   readonly size: number
 
   getAt(index: number): WinUICompositionShape | null
 
-  /** The index of `value`, or -1. */
-  indexOf(value: Wrapper): number
+  indexOf(value: Wrapper): { index: number } | null
 
   append(value: Wrapper): this
 

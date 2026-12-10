@@ -1,4 +1,6 @@
 import WinUIBitmapSource = require('./bitmap-source')
+import WinUIExceptionRoutedEventArgs = require('./exception-routed-event-args')
+import WinUIRoutedEventArgs = require('./routed-event-args')
 
 /**
  * A bitmap loaded from an address, as a `BitmapImage`. It reports its own decode, which an image
@@ -6,17 +8,19 @@ import WinUIBitmapSource = require('./bitmap-source')
  */
 interface WinUIBitmapImage extends WinUIBitmapSource<WinUIBitmapImage.Events> {
   /** The address of the image, such as a file URI. */
-  uriSource: string | null
+  get uriSource(): URL | null
+  set uriSource(value: URL | string | null)
 }
 
 declare class WinUIBitmapImage {
   constructor()
+  constructor(uriSource: URL | string)
 }
 
 declare namespace WinUIBitmapImage {
   export interface Events {
-    imageOpened: []
-    imageFailed: [event: { errorMessage: string }]
+    imageOpened: [args: WinUIRoutedEventArgs]
+    imageFailed: [args: WinUIExceptionRoutedEventArgs]
   }
 }
 

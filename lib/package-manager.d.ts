@@ -1,21 +1,23 @@
-import EventEmitter from 'bare-events'
+import { Wrapper } from 'bare-winrt-registry'
+import { DeploymentProgress } from './structs'
+import WinUIDeploymentResult = require('./deployment-result')
+import WinUIObject = require('./object')
 
 /** Installs app packages, as a `PackageManager`. */
-interface WinUIPackageManager {
-  /** Install the package at `uri`. Await the result, and listen for `progress`. */
-  addPackage(uri: string): WinUIPackageManager.AddPackage
+interface WinUIPackageManager extends WinUIObject {
+  /**
+   * Install the package at `packageUri` with `AddPackageOptions`. `progress` is called with each
+   * progress update, unless it is `null`.
+   */
+  addPackageByUriAsync(
+    packageUri: URL | string,
+    options: Wrapper,
+    progress: ((progress: DeploymentProgress) => void) | null
+  ): Promise<WinUIDeploymentResult | null>
 }
 
 declare class WinUIPackageManager {
   constructor()
-}
-
-declare namespace WinUIPackageManager {
-  interface AddPackageEvents {
-    progress: [progress: { percentage: number }]
-  }
-
-  interface AddPackage extends EventEmitter<AddPackageEvents>, PromiseLike<void> {}
 }
 
 export = WinUIPackageManager

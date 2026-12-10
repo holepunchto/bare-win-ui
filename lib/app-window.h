@@ -141,37 +141,19 @@ bare_win_ui_app_window_is_visible(js_env_t *env, js_callback_info_t *info) {
   return result;
 }
 
-static js_value_t *
-bare_win_ui_app_window_show(js_env_t *env, js_callback_info_t *info) {
-  int err;
+BARE_WIN_UI_METHOD(
+  bare_win_ui_app_window_show,
+  AppWindow,
+  1,
+  if (argc == 1) {
+    self.Show();
+  } else {
+    bool activate_window;
+    if (!bare_win_ui__read_bool(env, argv[1], "activateWindow", &activate_window)) return nullptr;
 
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 2);
-
-  AppWindow window = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &window) < 0) return nullptr;
-
-  bool activate_window;
-  err = js_get_value_bool(env, argv[1], &activate_window);
-  assert(err == 0);
-
-  try {
-    window.Show(activate_window);
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
+    self.Show(activate_window);
   }
-
-  return nullptr;
-}
+)
 
 static js_value_t *
 bare_win_ui_app_window_hide(js_env_t *env, js_callback_info_t *info) {
@@ -200,3 +182,34 @@ bare_win_ui_app_window_hide(js_env_t *env, js_callback_info_t *info) {
 
   return nullptr;
 }
+
+static bool
+bare_win_ui_app_window__read_size(js_env_t *env, js_value_t **argv, SizeInt32 *result) {
+  return bare_win_ui__read_int32(env, argv[1], "width", &result->Width) && bare_win_ui__read_int32(env, argv[2], "height", &result->Height);
+}
+
+BARE_WIN_UI_METHOD(
+  bare_win_ui_app_window_resize,
+  AppWindow,
+  2,
+  SizeInt32 size;
+  if (!bare_win_ui_app_window__read_size(env, argv, &size)) return nullptr;
+
+  self.Resize(size);
+)
+
+BARE_WIN_UI_METHOD(
+  bare_win_ui_app_window_resize_client,
+  AppWindow,
+  2,
+  SizeInt32 size;
+  if (!bare_win_ui_app_window__read_size(env, argv, &size)) return nullptr;
+
+  self.ResizeClient(size);
+)
+
+BARE_WIN_UI_GETTER(
+  bare_win_ui_app_window_client_size,
+  AppWindow,
+  bare_win_ui__from_fields(env, {{"width", self.ClientSize().Width}, {"height", self.ClientSize().Height}})
+)

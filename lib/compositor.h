@@ -5,6 +5,12 @@
 
 #include "bridging.h"
 
+BARE_WIN_UI_FUNCTION(
+  bare_win_ui_compositor_init,
+  0,
+  result = bare_win_ui__from_object(env, state, Compositor());
+)
+
 static js_value_t *
 bare_win_ui_compositor_create_shape_visual(js_env_t *env, js_callback_info_t *info) {
   int err;

@@ -1,194 +1,172 @@
+#pragma once
+
+#include <assert.h>
 #include <js.h>
-#include <utf.h>
 
-#include "windows-app-sdk.h"
+#include "bridging.h"
 
-struct bare_win_ui_package_manager_t {
-  PackageManager handle;
-};
+BARE_WIN_UI_FUNCTION(
+  bare_win_ui_package_manager_init,
+  0,
+  result = bare_win_ui__from_object(env, state, PackageManager());
+)
 
-struct bare_win_ui_package_manager_add_package_t {
-  IAsyncOperationWithProgress<DeploymentResult, DeploymentProgress> handle;
+BARE_WIN_UI_FUNCTION(
+  bare_win_ui_add_package_options_init,
+  0,
+  result = bare_win_ui__from_object(env, state, AddPackageOptions());
+)
 
+BARE_WIN_UI_PROPERTY(
+  bare_win_ui_add_package_options_force_app_shutdown,
+  AddPackageOptions,
+  bare_win_ui__from_boolean(env, self.ForceAppShutdown()),
+  bool value;
+  if (!bare_win_ui__read_bool(env, argv[1], "forceAppShutdown", &value)) return nullptr;
+
+  self.ForceAppShutdown(value);
+)
+
+BARE_WIN_UI_PROPERTY(
+  bare_win_ui_add_package_options_defer_registration_when_packages_are_in_use,
+  AddPackageOptions,
+  bare_win_ui__from_boolean(env, self.DeferRegistrationWhenPackagesAreInUse()),
+  bool value;
+  if (!bare_win_ui__read_bool(env, argv[1], "deferRegistrationWhenPackagesAreInUse", &value)) return nullptr;
+
+  self.DeferRegistrationWhenPackagesAreInUse(value);
+)
+
+BARE_WIN_UI_GETTER(
+  bare_win_ui_deployment_result_error_text,
+  DeploymentResult,
+  bare_win_ui__from_string(env, self.ErrorText())
+)
+
+BARE_WIN_UI_GETTER(
+  bare_win_ui_deployment_result_extended_error_code,
+  DeploymentResult,
+  bare_win_ui__from_double(env, double(uint32_t(self.ExtendedErrorCode())))
+)
+
+BARE_WIN_UI_GETTER(
+  bare_win_ui_deployment_result_is_registered,
+  DeploymentResult,
+  bare_win_ui__from_boolean(env, self.IsRegistered())
+)
+
+// A request holds its operation until it completes, as the deployment client
+// drops an operation that nobody holds, and then it never completes. Progress can
+// arrive after completion, so the request is shared and ignores it by then.
+struct bare_win_ui_package_manager_add_t {
   js_env_t *env;
-  js_ref_t *ctx;
-  js_ref_t *on_progress;
-  js_ref_t *on_completed;
+  js_deferred_t *deferred;
+  js_ref_t *progress;
+  IAsyncOperationWithProgress<DeploymentResult, DeploymentProgress> operation;
 };
 
 static void
-bare_win_ui_package_manager__on_release(js_env_t *env, void *data, void *finalize_hint) {
+bare_win_ui_package_manager__on_progress(bare_win_ui_package_manager_add_t *add, DeploymentProgress const &progress) {
   int err;
 
-  auto self = reinterpret_cast<bare_win_ui_package_manager_t *>(data);
+  auto env = add->env;
 
-  delete self;
-}
-
-static js_value_t *
-bare_win_ui_package_manager_init(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  auto package_manager = new bare_win_ui_package_manager_t();
-
-  js_value_t *result;
-  err = js_create_external(env, package_manager, bare_win_ui_package_manager__on_release, nullptr, &result);
-  assert(err == 0);
-
-  return result;
-}
-
-static void
-bare_win_ui_package_manager_add_package__on_progress(bare_win_ui_package_manager_add_package_t *self, DeploymentProgress const &progress) {
-  int err;
-
-  auto env = self->env;
+  if (add->progress == nullptr || add->operation == nullptr || !bare_win_ui__can_call(env)) return;
 
   js_handle_scope_t *scope;
   err = js_open_handle_scope(env, &scope);
   assert(err == 0);
 
-  js_value_t *ctx;
-  err = js_get_reference_value(env, self->ctx, &ctx);
+  js_value_t *fn;
+  err = js_get_reference_value(env, add->progress, &fn);
   assert(err == 0);
 
-  js_value_t *on_progress;
-  err = js_get_reference_value(env, self->on_progress, &on_progress);
+  js_value_t *argv[1] = {
+    bare_win_ui__from_fields(env, {{"state", double(progress.state)}, {"percentage", double(progress.percentage)}}),
+  };
+
+  js_value_t *receiver;
+  err = js_get_null(env, &receiver);
   assert(err == 0);
 
-  js_value_t *args[1];
-
-  err = js_create_object(env, &args[0]);
-  assert(err == 0);
-
-#define V(name, n) \
-  { \
-    js_value_t *val; \
-    err = js_create_uint32(env, n, &val); \
-    assert(err == 0); \
-    err = js_set_named_property(env, args[0], name, val); \
-    assert(err == 0); \
-  }
-
-  V("percentage", progress.percentage);
-  V("state", uint32_t(progress.state));
-#undef V
-
-  err = js_call_function(env, ctx, on_progress, 1, args, nullptr);
-  (void) err;
+  bare_win_ui__call(env, receiver, fn, 1, argv, nullptr);
 
   err = js_close_handle_scope(env, scope);
   assert(err == 0);
 }
 
+// A failed deployment still has a result, and the reason it failed is there.
 static void
-bare_win_ui_package_manager_add_package__on_completed(bare_win_ui_package_manager_add_package_t *self, AsyncStatus const &status) {
+bare_win_ui_package_manager__on_completed(bare_win_ui_package_manager_add_t *add, bare_win_ui_state_t *state, AsyncStatus status) {
   int err;
 
-  auto env = self->env;
+  auto env = add->env;
 
-  js_handle_scope_t *scope;
-  err = js_open_handle_scope(env, &scope);
-  assert(err == 0);
+  auto operation = std::exchange(add->operation, nullptr);
 
-  js_value_t *ctx;
-  err = js_get_reference_value(env, self->ctx, &ctx);
-  assert(err == 0);
+  if (operation == nullptr) return;
 
-  js_value_t *on_completed;
-  err = js_get_reference_value(env, self->on_completed, &on_completed);
-  assert(err == 0);
-
-  err = js_delete_reference(env, self->on_progress);
-  assert(err == 0);
-
-  err = js_delete_reference(env, self->on_completed);
-  assert(err == 0);
-
-  err = js_delete_reference(env, self->ctx);
-  assert(err == 0);
-
-  js_value_t *args[1];
-
-  auto result = self->handle.GetResults();
-
-  if (status == AsyncStatus::Error) {
-    auto error = result.ErrorText();
-
-    err = js_create_string_utf16le(env, reinterpret_cast<const utf16_t *>(error.data()), error.size(), &args[0]);
+  if (add->progress) {
+    err = js_delete_reference(env, add->progress);
     assert(err == 0);
-  } else {
-    err = js_get_null(env, &args[0]);
-    assert(err == 0);
+
+    add->progress = nullptr;
   }
 
-  err = js_call_function(env, ctx, on_completed, 1, args, nullptr);
-  (void) err;
+  bare_win_ui__settle(env, add->deferred, operation, status, [&](DeploymentResult const &result) {
+    if (status == AsyncStatus::Error) throw hresult_error(result.ExtendedErrorCode(), result.ErrorText());
 
-  err = js_close_handle_scope(env, scope);
-  assert(err == 0);
-
-  delete self;
+    return bare_win_ui__from_object(env, state, result);
+  });
 }
 
-static js_value_t *
-bare_win_ui_package_manager_add_package(js_env_t *env, js_callback_info_t *info) {
-  int err;
+BARE_WIN_UI_METHOD(
+  bare_win_ui_package_manager_add_package_by_uri_async,
+  PackageManager,
+  3,
+  Uri uri = nullptr;
+  if (!bare_win_ui__read_uri(env, argv[1], "packageUri", &uri)) return nullptr;
 
-  size_t argc = 5;
-  js_value_t *argv[5];
+  AddPackageOptions options = nullptr;
+  if (!bare_win_ui__read_object(env, state, argv[2], "options", &options)) return nullptr;
 
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
+  js_value_type_t type;
+  err = js_typeof(env, argv[3], &type);
   assert(err == 0);
 
-  assert(argc == 5);
+  if (type != js_null && type != js_function) {
+    err = js_throw_type_error(env, nullptr, "Expected 'progress' to be a function or null");
+    assert(err == 0);
 
-  bare_win_ui_package_manager_t *package_manager;
-  err = js_get_value_external(env, argv[0], (void **) &package_manager);
+    return nullptr;
+  }
+
+  DispatcherQueue dispatcher = nullptr;
+  if (!bare_win_ui__read_dispatcher(env, &dispatcher)) return nullptr;
+
+  auto add = std::make_shared<bare_win_ui_package_manager_add_t>();
+
+  add->env = env;
+  add->progress = nullptr;
+  add->operation = self.AddPackageByUriAsync(uri, options);
+
+  err = js_create_promise(env, &add->deferred, &result);
   assert(err == 0);
 
-  size_t len;
-  err = js_get_value_string_utf16le(env, argv[1], nullptr, 0, &len);
-  assert(err == 0);
+  if (type == js_function) {
+    err = js_create_reference(env, argv[3], 1, &add->progress);
+    assert(err == 0);
 
-  std::vector<wchar_t> uri(len);
-  err = js_get_value_string_utf16le(env, argv[1], reinterpret_cast<utf16_t *>(uri.data()), len, nullptr);
-  assert(err == 0);
+    add->operation.Progress([=](auto const &, DeploymentProgress const &progress) {
+      dispatcher.TryEnqueue([=] {
+        bare_win_ui_package_manager__on_progress(add.get(), progress);
+      });
+    });
+  }
 
-  auto req = new bare_win_ui_package_manager_add_package_t();
-
-  req->env = env;
-
-  err = js_create_reference(env, argv[2], 1, &req->ctx);
-  assert(err == 0);
-
-  err = js_create_reference(env, argv[3], 1, &req->on_progress);
-  assert(err == 0);
-
-  err = js_create_reference(env, argv[4], 1, &req->on_completed);
-  assert(err == 0);
-
-  js_value_t *result;
-  err = js_create_external(env, req, nullptr, nullptr, &result);
-  assert(err == 0);
-
-  AddPackageOptions options;
-
-  req->handle = package_manager->handle.AddPackageByUriAsync(Uri(hstring(uri.data(), len)), options);
-
-  DispatcherQueue dispatcher = DispatcherQueue::GetForCurrentThread();
-
-  req->handle.Progress([=](auto &, auto &progress) {
+  add->operation.Completed([=](auto const &, AsyncStatus status) {
     dispatcher.TryEnqueue([=] {
-      bare_win_ui_package_manager_add_package__on_progress(req, progress);
+      bare_win_ui_package_manager__on_completed(add.get(), state, status);
     });
   });
-
-  req->handle.Completed([=](auto &, auto &status) {
-    dispatcher.TryEnqueue([=] {
-      bare_win_ui_package_manager_add_package__on_completed(req, status);
-    });
-  });
-
-  return result;
-}
+)

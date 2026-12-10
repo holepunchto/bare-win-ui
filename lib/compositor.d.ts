@@ -1,4 +1,5 @@
-import { tag, handle, Handle, Wrapper } from 'bare-winrt-registry'
+import { Wrapper } from 'bare-winrt-registry'
+import { Color } from './structs'
 import WinUIObject = require('./object')
 import WinUICompositionColorBrush = require('./composition-color-brush')
 import WinUICompositionGeometricClip = require('./composition-geometric-clip')
@@ -13,32 +14,34 @@ import WinUISpriteVisual = require('./sprite-visual')
 
 /** Makes composition objects, as a `Compositor`. Get one from the `compositor` of any composition object. */
 interface WinUICompositor extends WinUIObject {
-  createShapeVisual(): WinUIShapeVisual
+  createShapeVisual(): WinUIShapeVisual | null
 
-  createSpriteShape(geometry?: Wrapper): WinUICompositionSpriteShape
+  createSpriteShape(): WinUICompositionSpriteShape | null
+  createSpriteShape(geometry: Wrapper | null): WinUICompositionSpriteShape | null
 
-  createPathGeometry(path?: Wrapper): WinUICompositionPathGeometry
+  createPathGeometry(): WinUICompositionPathGeometry | null
+  createPathGeometry(path: Wrapper | null): WinUICompositionPathGeometry | null
 
-  createRoundedRectangleGeometry(): WinUICompositionRoundedRectangleGeometry
+  createRoundedRectangleGeometry(): WinUICompositionRoundedRectangleGeometry | null
 
-  /** A colour brush. A component that is left out is 0, except `a`, which is 255. */
-  createColorBrush(
-    color?: Partial<{ a: number; r: number; g: number; b: number }>
-  ): WinUICompositionColorBrush
+  createColorBrush(): WinUICompositionColorBrush | null
+  createColorBrush(color: Color): WinUICompositionColorBrush | null
 
-  createSpriteVisual(): WinUISpriteVisual
+  createSpriteVisual(): WinUISpriteVisual | null
 
-  createDropShadow(): WinUIDropShadow
+  createDropShadow(): WinUIDropShadow | null
 
-  createVisualSurface(): WinUICompositionVisualSurface
+  createVisualSurface(): WinUICompositionVisualSurface | null
 
-  createSurfaceBrush(surface?: Wrapper): WinUICompositionSurfaceBrush
+  createSurfaceBrush(): WinUICompositionSurfaceBrush | null
+  createSurfaceBrush(surface: Wrapper | null): WinUICompositionSurfaceBrush | null
 
-  createGeometricClip(geometry?: Wrapper): WinUICompositionGeometricClip
+  createGeometricClip(): WinUICompositionGeometricClip | null
+  createGeometricClip(geometry: Wrapper | null): WinUICompositionGeometricClip | null
 }
 
 declare class WinUICompositor {
-  protected constructor()
+  constructor()
 }
 
 export = WinUICompositor

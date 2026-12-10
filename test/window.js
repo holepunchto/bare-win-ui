@@ -1,5 +1,14 @@
 const { test } = require('bare-tap')
-const { Application, Canvas, DisplayArea, Win32Interop, Window } = require('..')
+const {
+  Application,
+  Canvas,
+  DispatcherShutdownMode,
+  DisplayArea,
+  DisplayAreaFallback,
+  TextBox,
+  Win32Interop,
+  Window
+} = require('..')
 const { mount, afterAnimationFrame } = require('./helpers')
 
 test('sets the title', (t) => {
@@ -10,7 +19,7 @@ test('sets the title', (t) => {
   t.equal(window.title, 'Hello')
 })
 
-test('keeps the content wrapper', (t) => {
+test('sets the content', (t) => {
   const window = new Window()
   const canvas = new Canvas()
 
@@ -25,25 +34,27 @@ test('keeps the content wrapper', (t) => {
   t.equal(window.content, null, 'removed')
 })
 
-test('resizes the client area', async (t) => {
+test('resizes the client area in physical pixels', async (t) => {
   const window = await mount(t, new Canvas())
+
+  const { appWindow } = window
+  const before = appWindow.clientSize
 
   const sizes = []
 
-  window.on('sizeChanged', (size) => sizes.push(size))
+  window.on('sizeChanged', (args) => sizes.push(args.size))
 
-  const scale = window.content.xamlRoot.rasterizationScale
+  appWindow.resizeClient(500, 400)
 
-  window.resizeClient(Math.round(500 * scale), Math.round(400 * scale))
+  t.teardown(() => appWindow.resizeClient(before.width, before.height))
 
-  t.teardown(() => window.resizeClient(Math.round(400 * scale), Math.round(300 * scale)))
+  t.deepStrictEqual(appWindow.clientSize, { width: 500, height: 400 }, 'client size')
 
-  t.deepStrictEqual(
-    { width: window.bounds.width, height: window.bounds.height },
-    { width: 500, height: 400 },
-    'client size'
-  )
-  t.deepStrictEqual(sizes[sizes.length - 1], { width: 500, height: 400 }, 'emitted')
+  await afterAnimationFrame()
+
+  const { width, height } = window.bounds
+
+  t.deepStrictEqual(sizes[sizes.length - 1], { width, height }, 'emitted in DIPs')
 })
 
 test('is seen by the system in physical pixels', async (t) => {
@@ -80,7 +91,7 @@ test('hosts its content in its window', async (t) => {
 test('is on a display', async (t) => {
   const window = await mount(t, new Canvas())
 
-  const area = DisplayArea.getFromWindowId(window.appWindow.id)
+  const area = DisplayArea.getFromWindowId(window.appWindow.id, DisplayAreaFallback.Nearest)
 
   t.ok(area !== null, 'a display')
   t.ok(area.workArea.height <= area.outerBounds.height, 'the work area is within the bounds')
@@ -93,7 +104,7 @@ test('belongs to an application', (t) => {
   t.ok(application !== null, 'started by the runtime')
   t.ok(Application.current === application, 'same wrapper')
 
-  const { ON_LAST_WINDOW_CLOSE } = Application.DISPATCHER_SHUTDOWN_MODE
+  const { OnLastWindowClose } = DispatcherShutdownMode
 
   const mode = application.dispatcherShutdownMode
 
@@ -101,9 +112,9 @@ test('belongs to an application', (t) => {
     application.dispatcherShutdownMode = mode
   })
 
-  application.dispatcherShutdownMode = ON_LAST_WINDOW_CLOSE
+  application.dispatcherShutdownMode = OnLastWindowClose
 
-  t.equal(application.dispatcherShutdownMode, ON_LAST_WINDOW_CLOSE, 'shutdown mode')
+  t.equal(application.dispatcherShutdownMode, OnLastWindowClose, 'shutdown mode')
 })
 
 test('hides and shows a second window', async (t) => {
@@ -124,6 +135,42 @@ test('hides and shows a second window', async (t) => {
   window.appWindow.show()
 
   t.ok(window.appWindow.isVisible, 'shown again')
+})
+
+test('rejects arguments of the wrong type', async (t) => {
+  const window = await mount(t, new Canvas())
+
+  const id = Number(window.appWindow.id)
+
+  t.throws(() => Win32Interop.getWindowFromWindowId(id), TypeError, 'a number for an id')
+  t.throws(() => Win32Interop.getWindowIdFromWindow(id), TypeError, 'a number for a handle')
+  t.throws(
+    () => DisplayArea.getFromWindowId(id, DisplayAreaFallback.Nearest),
+    TypeError,
+    'a number for a display id'
+  )
+  t.throws(() => window.appWindow.show(1), TypeError, 'a number for a boolean')
+})
+
+test('takes only null for nothing', (t) => {
+  const window = new Window()
+  const box = new TextBox()
+
+  t.throws(
+    () => {
+      window.content = undefined
+    },
+    TypeError,
+    'content'
+  )
+
+  t.throws(
+    () => {
+      box.background = undefined
+    },
+    TypeError,
+    'a brush'
+  )
 })
 
 test('closes a second window', async (t) => {

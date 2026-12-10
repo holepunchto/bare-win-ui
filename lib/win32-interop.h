@@ -18,12 +18,20 @@ bare_win_ui_win32_interop_get_window_from_window_id(js_env_t *env, js_callback_i
   assert(argc == 1);
 
   uint64_t id;
-  bool lossless;
-  err = js_get_value_bigint_uint64(env, argv[0], &id, &lossless);
-  if (err < 0) return nullptr;
+  if (!bare_win_ui__read_bigint(env, argv[0], "id", &id)) return nullptr;
+
+  HWND window;
+
+  try {
+    window = GetWindowFromWindowId(WindowId{id});
+  } catch (hresult_error const &error) {
+    bare_win_ui__throw(env, error);
+
+    return nullptr;
+  }
 
   js_value_t *result;
-  err = js_create_bigint_uint64(env, uint64_t(uintptr_t(GetWindowFromWindowId(WindowId{id}))), &result);
+  err = js_create_bigint_uint64(env, uint64_t(uintptr_t(window)), &result);
   assert(err == 0);
 
   return result;
@@ -42,12 +50,20 @@ bare_win_ui_win32_interop_get_window_id_from_window(js_env_t *env, js_callback_i
   assert(argc == 1);
 
   uint64_t window;
-  bool lossless;
-  err = js_get_value_bigint_uint64(env, argv[0], &window, &lossless);
-  if (err < 0) return nullptr;
+  if (!bare_win_ui__read_bigint(env, argv[0], "window", &window)) return nullptr;
+
+  WindowId id;
+
+  try {
+    id = GetWindowIdFromWindow(HWND(uintptr_t(window)));
+  } catch (hresult_error const &error) {
+    bare_win_ui__throw(env, error);
+
+    return nullptr;
+  }
 
   js_value_t *result;
-  err = js_create_bigint_uint64(env, GetWindowIdFromWindow(HWND(uintptr_t(window))).Value, &result);
+  err = js_create_bigint_uint64(env, id.Value, &result);
   assert(err == 0);
 
   return result;

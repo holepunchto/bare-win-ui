@@ -1,11 +1,9 @@
-import { tag, handle, Handle, Wrapper } from 'bare-winrt-registry'
+import { Wrapper } from 'bare-winrt-registry'
 import WinUIVisual = require('./visual')
 
-/** Connects XAML elements to composition visuals, as `ElementCompositionPreview`. */
-interface WinUIElementCompositionPreview {}
-
+/** Connects XAML elements to composition visuals, as `ElementCompositionPreview`. Every member is static. */
 declare class WinUIElementCompositionPreview {
-  private constructor()
+  protected constructor()
 
   /** The visual the element is drawn with. */
   static getElementVisual(element: Wrapper): WinUIVisual | null
@@ -13,7 +11,10 @@ declare class WinUIElementCompositionPreview {
   static getElementChildVisual(element: Wrapper): WinUIVisual | null
 
   /** Draw `visual` on top of the element. */
-  static setElementChildVisual(element: Wrapper, visual: Wrapper): void
+  static setElementChildVisual(
+    element: Wrapper,
+    visual: Wrapper | null
+  ): typeof WinUIElementCompositionPreview
 }
 
 export = WinUIElementCompositionPreview

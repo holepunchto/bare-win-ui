@@ -47,7 +47,7 @@ bare_win_ui_clipboard_set_content(js_env_t *env, js_callback_info_t *info) {
   assert(argc == 1);
 
   DataPackage package = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "package", &package) < 0) return nullptr;
+  if (bare_winrt_read_type(env, state->registry, argv[0], "content", &package) < 0) return nullptr;
 
   try {
     Clipboard::SetContent(package);
