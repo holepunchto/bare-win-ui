@@ -1,28 +1,26 @@
-import WinUICoreWebView2Settings = require('./core-web-view2-settings')
+import WinUICoreWebView2 = require('./core-web-view2')
 import WinUIFrameworkElement = require('./framework-element')
 
-/**
- * An element that shows web content with WebView2, as a `WebView2`. It also has the members of its
- * `CoreWebView2`, which it starts when it is constructed.
- */
+/** An element that shows web content with WebView2, as a `WebView2`. */
 interface WinUIWebView2 extends WinUIFrameworkElement {
+  /** The browser of the web view, or `null` until it has started. */
+  readonly coreWebView2: WinUICoreWebView2 | null
+
   /** The current address, or `null`. Setting it navigates. */
   get source(): URL | null
   set source(value: URL | string | null)
 
-  /** The settings of the web view, or `null` until `ready()` resolves. */
-  readonly settings: WinUICoreWebView2Settings | null
+  /** Start the web view, if it has not started, and resolve once it has. */
+  ensureCoreWebView2Async(): Promise<void>
 
-  /** Resolve once the web view has started. */
-  ready(): Promise<void>
+  /** Load `htmlContent` as the page. */
+  navigateToString(htmlContent: string): this
 
-  /** Load `uri`, once the web view has started. */
-  navigate(uri: URL | string): Promise<void>
+  reload(): this
 
-  /** Load `htmlContent` as the page, once the web view has started. */
-  navigateToString(htmlContent: string): Promise<void>
+  goBack(): this
 
-  openDevToolsWindow(): Promise<void>
+  goForward(): this
 }
 
 declare class WinUIWebView2 {
