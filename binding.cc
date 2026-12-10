@@ -27,6 +27,7 @@
 #include "lib/content-island-environment.h"
 #include "lib/control.h"
 #include "lib/core-web-view2-settings.h"
+#include "lib/core-web-view2.h"
 #include "lib/data-package-view.h"
 #include "lib/data-package.h"
 #include "lib/display-area.h"
@@ -212,6 +213,10 @@ bare_win_ui_exports(js_env_t *env, js_value_t *exports) {
   V("controlVerticalContentAlignment", bare_win_ui_control_vertical_content_alignment)
   V("controlHorizontalContentAlignment", bare_win_ui_control_horizontal_content_alignment)
   V("coreWebView2SettingsAreDevToolsEnabled", bare_win_ui_core_web_view2_settings_are_dev_tools_enabled)
+  V("coreWebView2Settings", bare_win_ui_core_web_view2_settings)
+  V("coreWebView2Navigate", bare_win_ui_core_web_view2_navigate)
+  V("coreWebView2NavigateToString", bare_win_ui_core_web_view2_navigate_to_string)
+  V("coreWebView2OpenDevToolsWindow", bare_win_ui_core_web_view2_open_dev_tools_window)
   V("dataPackageViewContains", bare_win_ui_data_package_view_contains)
   V("dataPackageViewGetTextAsync", bare_win_ui_data_package_view_get_text_async)
   V("dataPackageViewRequestedOperation", bare_win_ui_data_package_view_requested_operation)
@@ -409,12 +414,13 @@ bare_win_ui_exports(js_env_t *env, js_value_t *exports) {
   V("visualClip", bare_win_ui_visual_clip)
   V("visualTransformMatrix", bare_win_ui_visual_transform_matrix)
   V("webView2Init", bare_win_ui_web_view2_init)
+  V("webView2CoreWebView2", bare_win_ui_web_view2_core_web_view2)
   V("webView2EnsureCoreWebView2Async", bare_win_ui_web_view2_ensure_core_web_view2_async)
   V("webView2Source", bare_win_ui_web_view2_source)
-  V("webView2Navigate", bare_win_ui_web_view2_navigate)
   V("webView2NavigateToString", bare_win_ui_web_view2_navigate_to_string)
-  V("webView2Settings", bare_win_ui_web_view2_settings)
-  V("webView2OpenDevToolsWindow", bare_win_ui_web_view2_open_dev_tools_window)
+  V("webView2Reload", bare_win_ui_web_view2_reload)
+  V("webView2GoBack", bare_win_ui_web_view2_go_back)
+  V("webView2GoForward", bare_win_ui_web_view2_go_forward)
   V("win32InteropGetWindowFromWindowId", bare_win_ui_win32_interop_get_window_from_window_id)
   V("win32InteropGetWindowIdFromWindow", bare_win_ui_win32_interop_get_window_id_from_window)
   V("windowInit", bare_win_ui_window_init)

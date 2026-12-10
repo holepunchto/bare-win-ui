@@ -1,6 +1,6 @@
 # Conventions
 
-Each API maps to one WinUI, WinRT, Win2D or WebView2 API, under the same name, and does not combine calls or invent names. This document describes how those APIs are translated to JavaScript, and lists the one part that diverges.
+Each API maps to one WinUI, WinRT, Win2D or WebView2 API, under the same name, and does not combine calls or invent names. This document describes how those APIs are translated to JavaScript.
 
 The WinRT metadata describes how WinRT maps to languages other than C++, and C# follows it. Where this document gives no rule of its own, such as for which arguments are nullable, the metadata decides.
 
@@ -160,16 +160,4 @@ const { ContentDialogButton, Stretch } = require('bare-win-ui')
 
 dialog.defaultButton = ContentDialogButton.Primary
 image.stretch = Stretch.UniformToFill
-```
-
-## Divergences
-
-`WebView2` and `CoreWebView2` are one class. A `WebView2` element only gets its `CoreWebView2` once it has started, and splitting them would hand JavaScript an object that is not there yet. So the members of `CoreWebView2` that this module binds, such as `settings`, `navigate()`, `navigateToString()` and `openDevToolsWindow()`, are members of `WebView2`. Its constructor starts it, as `EnsureCoreWebView2Async()` does, and `ready()` returns a promise that resolves once it has started. As a `CoreWebView2` only exists once the web view has started, `navigate()`, `navigateToString()` and `openDevToolsWindow()` wait for it and return a promise, where the methods of `CoreWebView2` return nothing. A web view that was read back rather than constructed starts when `ready()` is first called.
-
-```js
-const view = new WebView2()
-
-await view.ready()
-
-view.navigate('https://example.com')
 ```

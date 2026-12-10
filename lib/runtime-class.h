@@ -83,6 +83,7 @@
   V(winrt::Microsoft::UI::Xaml::Controls::TextBoxTextChangingEventArgs, "TextBoxTextChangingEventArgs") \
   V(winrt::Microsoft::UI::Xaml::Controls::UIElementCollection, "UIElementCollection") \
   V(winrt::Microsoft::UI::Xaml::Documents::InlineCollection, "InlineCollection") \
+  V(winrt::Microsoft::Web::WebView2::Core::CoreWebView2, "CoreWebView2") \
   V(winrt::Microsoft::Web::WebView2::Core::CoreWebView2Settings, "CoreWebView2Settings") \
   V(winrt::Microsoft::Graphics::Canvas::CanvasDevice, "CanvasDevice") \
   V(winrt::Microsoft::Graphics::Canvas::Geometry::CanvasGeometry, "CanvasGeometry") \

@@ -29,6 +29,7 @@ import Clipboard = require('./lib/clipboard')
 import CompositionTarget = require('./lib/composition-target')
 import ContentDialog = require('./lib/content-dialog')
 import ContentIslandEnvironment = require('./lib/content-island-environment')
+import CoreWebView2 = require('./lib/core-web-view2')
 import CoreWebView2Settings = require('./lib/core-web-view2-settings')
 import DataPackage = require('./lib/data-package')
 import DataPackageView = require('./lib/data-package-view')
@@ -123,6 +124,7 @@ export {
   CompositionTarget,
   ContentDialog,
   ContentIslandEnvironment,
+  CoreWebView2,
   CoreWebView2Settings,
   DataPackage,
   DataPackageView,
