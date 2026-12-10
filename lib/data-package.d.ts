@@ -1,24 +1,18 @@
 import WinUIObject = require('./object')
+import WinUIDataPackageView = require('./data-package-view')
 
 /** Data to put on the clipboard, as a `DataPackage`. */
 interface WinUIDataPackage extends WinUIObject {
-  setText(text: string): this
+  setText(value: string): this
 
-  /** `OPERATION` flags combined with `|`. */
+  /** `DataPackageOperation` values combined with `|`. */
   requestedOperation: number
 
-  getView(): import('./data-package-view') | null
+  getView(): WinUIDataPackageView | null
 }
 
 declare class WinUIDataPackage {
   constructor()
-
-  static readonly OPERATION: {
-    readonly NONE: number
-    readonly COPY: number
-    readonly MOVE: number
-    readonly LINK: number
-  }
 }
 
 export = WinUIDataPackage

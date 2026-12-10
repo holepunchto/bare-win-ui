@@ -16,11 +16,11 @@ const {
 } = user32.constants
 
 let window = null
+let sized = false
 
 exports.mount = async function mount(t, content) {
   if (window === null) {
     window = new Window()
-    window.resizeClient(400, 300)
     window.activate()
   }
 
@@ -32,6 +32,18 @@ exports.mount = async function mount(t, content) {
 
   // XAML only lays out and draws new content on its next frame.
   await exports.afterAnimationFrame()
+
+  // The size of a window is in physical pixels, and the scale is only known
+  // once there is content.
+  if (!sized) {
+    const scale = content.xamlRoot.rasterizationScale
+
+    window.appWindow.resizeClient(Math.round(400 * scale), Math.round(300 * scale))
+
+    sized = true
+
+    await exports.afterAnimationFrame()
+  }
 
   return window
 }
@@ -53,6 +65,38 @@ exports.afterAnimationFrame = function afterAnimationFrame() {
       resolve()
     }
   })
+}
+
+// Collects what is reported as an uncaught exception until the test ends.
+exports.uncaught = function uncaught(t) {
+  const errors = []
+
+  const onuncaught = (err) => errors.push(err)
+
+  Bare.on('uncaughtException', onuncaught)
+
+  t.teardown(() => Bare.off('uncaughtException', onuncaught))
+
+  return errors
+}
+
+// Nothing can ask for a garbage collection, so this allocates until the target
+// of `ref` is collected, and throws if it is not. A target made before an
+// object is no younger, so a collection that takes it takes that object too.
+// The allocations live through a few collections, as only a full collection
+// reaches objects that have.
+exports.collect = async function collect(ref) {
+  let garbage = []
+
+  for (let rounds = 0; ref.deref() !== undefined; rounds++) {
+    if (rounds === 500) throw new Error('The target was not collected')
+
+    garbage.push(new Array(1e6).fill(0))
+
+    if (garbage.length > 16) garbage = []
+
+    await new Promise((resolve) => setTimeout(resolve, 0))
+  }
 }
 
 // One simulated mouse, driven through the input queue of the system. Points are

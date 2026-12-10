@@ -1,12 +1,2 @@
 # https://github.com/holepunchto/lunte/issues/17
-lib/bitmap-image.d.ts
-lib/composition-target.d.ts
-lib/framework-element.d.ts
-lib/image.d.ts
-lib/package-manager.d.ts
-lib/password-box.d.ts
-lib/scroll-viewer.d.ts
-lib/text-box.d.ts
-lib/toggle-switch.d.ts
-lib/ui-element.d.ts
-lib/window.d.ts
+*.d.ts

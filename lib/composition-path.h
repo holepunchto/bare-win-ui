@@ -39,35 +39,12 @@ bare_win_ui_composition_path_init(js_env_t *env, js_callback_info_t *info) {
   return result;
 }
 
-static js_value_t *
-bare_win_ui_composition_path_geometry_path(js_env_t *env, js_callback_info_t *info) {
-  int err;
+BARE_WIN_UI_PROPERTY(
+  bare_win_ui_composition_path_geometry_path,
+  CompositionPathGeometry,
+  bare_win_ui__from_object(env, state, self.Path()),
+  CompositionPath value = nullptr;
+  if (!bare_win_ui__read_nullable(env, state, argv[1], "path", &value)) return nullptr;
 
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 2);
-
-  CompositionPathGeometry geometry = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &geometry) < 0) return nullptr;
-
-  CompositionPath path = nullptr;
-  if (!bare_win_ui__read_nullable(env, state, argv[1], "path", &path)) return nullptr;
-
-  try {
-    geometry.Path(path);
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
-
-    return nullptr;
-  }
-
-  return nullptr;
-}
+  self.Path(value);
+)

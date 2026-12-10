@@ -5,57 +5,6 @@
 
 #include "bridging.h"
 
-// A view reads its text asynchronously, so the caller passes a callback.
-struct bare_win_ui_data_package_view_read_t {
-  js_env_t *env;
-  js_ref_t *callback;
-};
-
-static void
-bare_win_ui_data_package_view__on_read(bare_win_ui_data_package_view_read_t *read, const char *error, hstring const &text) {
-  int err;
-
-  auto env = read->env;
-
-  js_handle_scope_t *scope;
-  err = js_open_handle_scope(env, &scope);
-  assert(err == 0);
-
-  js_value_t *callback;
-  err = js_get_reference_value(env, read->callback, &callback);
-  assert(err == 0);
-
-  js_value_t *argv[2];
-
-  if (error == nullptr) {
-    err = js_get_null(env, &argv[0]);
-    assert(err == 0);
-
-    argv[1] = bare_win_ui__from_string(env, text);
-  } else {
-    err = js_create_string_utf8(env, reinterpret_cast<const utf8_t *>(error), size_t(-1), &argv[0]);
-    assert(err == 0);
-
-    err = js_get_null(env, &argv[1]);
-    assert(err == 0);
-  }
-
-  js_value_t *receiver;
-  err = js_get_null(env, &receiver);
-  assert(err == 0);
-
-  err = js_call_function(env, receiver, callback, 2, argv, nullptr);
-  (void) err;
-
-  err = js_delete_reference(env, read->callback);
-  assert(err == 0);
-
-  err = js_close_handle_scope(env, scope);
-  assert(err == 0);
-
-  delete read;
-}
-
 static js_value_t *
 bare_win_ui_data_package_view_contains(js_env_t *env, js_callback_info_t *info) {
   int err;
@@ -91,55 +40,51 @@ bare_win_ui_data_package_view_contains(js_env_t *env, js_callback_info_t *info) 
   return result;
 }
 
-static js_value_t *
-bare_win_ui_data_package_view_get_text_async(js_env_t *env, js_callback_info_t *info) {
-  int err;
+BARE_WIN_UI_METHOD(
+  bare_win_ui_data_package_view_get_text_async,
+  DataPackageView,
+  0,
+  result = bare_win_ui__promise(env, [&] { return self.GetTextAsync(); }, [env](hstring const &value) {
+    return bare_win_ui__from_string(env, value);
+  });
+)
 
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
+BARE_WIN_UI_GETTER(
+  bare_win_ui_data_package_view_requested_operation,
+  DataPackageView,
+  bare_win_ui__from_double(env, double(self.RequestedOperation()))
+)
+
+BARE_WIN_UI_FUNCTION(
+  bare_win_ui_standard_data_formats,
+  0,
+  err = js_create_object(env, &result);
   assert(err == 0);
 
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
+  err = js_set_named_property(env, result, "text", bare_win_ui__from_string(env, StandardDataFormats::Text()));
   assert(err == 0);
 
-  assert(argc == 2);
-
-  DataPackageView view = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &view) < 0) return nullptr;
-
-  auto read = new bare_win_ui_data_package_view_read_t();
-
-  read->env = env;
-
-  err = js_create_reference(env, argv[1], 1, &read->callback);
+  err = js_set_named_property(env, result, "uri", bare_win_ui__from_string(env, StandardDataFormats::Uri()));
   assert(err == 0);
 
-  try {
-    // The completion runs on a thread pool thread and the engine runs on the
-    // dispatcher thread, so the answer is sent back there.
-    auto dispatcher = DispatcherQueue::GetForCurrentThread();
+  err = js_set_named_property(env, result, "html", bare_win_ui__from_string(env, StandardDataFormats::Html()));
+  assert(err == 0);
 
-    view.GetTextAsync().Completed([=](auto const &operation, AsyncStatus const status) {
-      auto text = status == AsyncStatus::Completed ? operation.GetResults() : hstring();
+  err = js_set_named_property(env, result, "rtf", bare_win_ui__from_string(env, StandardDataFormats::Rtf()));
+  assert(err == 0);
 
-      dispatcher.TryEnqueue([=] {
-        bare_win_ui_data_package_view__on_read(
-          read, status == AsyncStatus::Completed ? nullptr : "The text could not be read", text
-        );
-      });
-    });
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
+  err = js_set_named_property(env, result, "bitmap", bare_win_ui__from_string(env, StandardDataFormats::Bitmap()));
+  assert(err == 0);
 
-    return nullptr;
-  } catch (...) {
-    bare_win_ui__throw(env, hresult_error(E_FAIL, L"The text could not be read"));
+  err = js_set_named_property(env, result, "storageItems", bare_win_ui__from_string(env, StandardDataFormats::StorageItems()));
+  assert(err == 0);
 
-    return nullptr;
-  }
+  err = js_set_named_property(env, result, "webLink", bare_win_ui__from_string(env, StandardDataFormats::WebLink()));
+  assert(err == 0);
 
-  return nullptr;
-}
+  err = js_set_named_property(env, result, "applicationLink", bare_win_ui__from_string(env, StandardDataFormats::ApplicationLink()));
+  assert(err == 0);
+
+  err = js_set_named_property(env, result, "userActivityJsonArray", bare_win_ui__from_string(env, StandardDataFormats::UserActivityJsonArray()));
+  assert(err == 0);
+)

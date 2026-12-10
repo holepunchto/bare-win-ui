@@ -1,12 +1,12 @@
-import { tag, handle, Handle, Wrapper } from 'bare-winrt-registry'
+import { Wrapper } from 'bare-winrt-registry'
 import WinUIObject = require('./object')
 
-/** The runs of text in a text block, as an `InlineCollection`. */
+/** The inlines of a text block, as an `InlineCollection`. */
 interface WinUIInlineCollection extends WinUIObject {
   readonly size: number
 
-  /** Add a run of text, such as a `WinUIRun`. */
-  append(item: Wrapper): this
+  /** Add an inline, such as a `Run`. */
+  append(value: Wrapper): this
 
   clear(): this
 }

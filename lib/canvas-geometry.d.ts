@@ -1,13 +1,14 @@
+import { Wrapper } from 'bare-winrt-registry'
 import WinUIObject = require('./object')
-import WinUICanvasPathBuilder = require('./canvas-path-builder')
 
-/** A Win2D geometry, as a `CanvasGeometry`. Wrap it in a `WinUICompositionPath` to draw it. */
+/** A Win2D geometry, as a `CanvasGeometry`. Wrap it in a `CompositionPath` to draw it. */
 interface WinUICanvasGeometry extends WinUIObject {}
 
 declare class WinUICanvasGeometry {
   protected constructor()
 
-  static createPath(builder: WinUICanvasPathBuilder): WinUICanvasGeometry
+  /** The geometry of the path built by `pathBuilder`, a `CanvasPathBuilder`. */
+  static createPath(pathBuilder: Wrapper): WinUICanvasGeometry | null
 }
 
 export = WinUICanvasGeometry

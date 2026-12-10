@@ -5,152 +5,28 @@
 
 #include "bridging.h"
 
-struct bare_win_ui_web_view2_ready_t {
-  js_env_t *env;
-  js_ref_t *ctx;
-  js_ref_t *on_ready;
-};
+BARE_WIN_UI_FUNCTION(
+  bare_win_ui_web_view2_init,
+  0,
+  result = bare_win_ui__from_object(env, state, WebView2());
+)
 
-static void
-bare_win_ui_web_view2__on_ready(bare_win_ui_web_view2_ready_t *ready, hresult error) {
-  int err;
+BARE_WIN_UI_METHOD(
+  bare_win_ui_web_view2_ensure_core_web_view2_async,
+  WebView2,
+  0,
+  result = bare_win_ui__promise(env, [&] { return self.EnsureCoreWebView2Async(); }, nullptr);
+)
 
-  auto env = ready->env;
+BARE_WIN_UI_PROPERTY(
+  bare_win_ui_web_view2_source,
+  WebView2,
+  bare_win_ui__from_uri(env, self.Source()),
+  Uri value = nullptr;
+  if (!bare_win_ui__read_uri(env, argv[1], "source", &value)) return nullptr;
 
-  js_handle_scope_t *scope;
-  err = js_open_handle_scope(env, &scope);
-  assert(err == 0);
-
-  js_value_t *ctx;
-  err = js_get_reference_value(env, ready->ctx, &ctx);
-  assert(err == 0);
-
-  if (ctx != nullptr) {
-    js_value_t *on_ready;
-    err = js_get_reference_value(env, ready->on_ready, &on_ready);
-    assert(err == 0);
-
-    js_value_t *argv[1];
-
-    if (error == S_OK) {
-      err = js_get_null(env, &argv[0]);
-      assert(err == 0);
-    } else {
-      argv[0] = bare_win_ui__from_string(env, hresult_error(error).message());
-    }
-
-    err = js_call_function(env, ctx, on_ready, 1, argv, nullptr);
-    (void) err;
-  }
-
-  err = js_close_handle_scope(env, scope);
-  assert(err == 0);
-
-  err = js_delete_reference(env, ready->on_ready);
-  assert(err == 0);
-
-  err = js_delete_reference(env, ready->ctx);
-  assert(err == 0);
-
-  delete ready;
-}
-
-static js_value_t *
-bare_win_ui_web_view2_init(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 2);
-
-  js_value_t *result;
-
-  try {
-    WebView2 web_view;
-
-    result = bare_win_ui__from_object(env, state, web_view);
-
-    auto ready = new bare_win_ui_web_view2_ready_t();
-
-    ready->env = env;
-
-    err = js_create_reference(env, argv[0], 0, &ready->ctx);
-    assert(err == 0);
-
-    err = js_create_reference(env, argv[1], 1, &ready->on_ready);
-    assert(err == 0);
-
-    auto dispatcher = DispatcherQueue::GetForCurrentThread();
-
-    web_view.EnsureCoreWebView2Async().Completed([=](auto const &operation, auto const &) {
-      auto error = operation.ErrorCode();
-
-      dispatcher.TryEnqueue([=] {
-        bare_win_ui_web_view2__on_ready(ready, error);
-      });
-    });
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
-
-    return nullptr;
-  }
-
-  return result;
-}
-
-static js_value_t *
-bare_win_ui_web_view2_source(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 1 || argc == 2);
-
-  WebView2 web_view = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &web_view) < 0) return nullptr;
-
-  js_value_t *result = nullptr;
-
-  try {
-    if (argc == 1) {
-      auto source = web_view.Source();
-
-      if (source == nullptr) {
-        err = js_get_null(env, &result);
-        assert(err == 0);
-      } else {
-        result = bare_win_ui__from_string(env, source.AbsoluteUri());
-      }
-    } else {
-      hstring uri;
-      if (!bare_win_ui__read_string(env, argv[1], "uri", &uri)) return nullptr;
-
-      web_view.Source(Uri(uri));
-    }
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
-
-    return nullptr;
-  }
-
-  return result;
-}
+  self.Source(value);
+)
 
 static bool
 bare_win_ui_web_view2__core(js_env_t *env, bare_win_ui_state_t *state, js_value_t *value, CoreWebView2 *result) {
@@ -218,14 +94,14 @@ bare_win_ui_web_view2_navigate_to_string(js_env_t *env, js_callback_info_t *info
 
   assert(argc == 2);
 
-  hstring html;
-  if (!bare_win_ui__read_string(env, argv[1], "html", &html)) return nullptr;
+  hstring html_content;
+  if (!bare_win_ui__read_string(env, argv[1], "htmlContent", &html_content)) return nullptr;
 
   try {
     CoreWebView2 core = nullptr;
     if (!bare_win_ui_web_view2__core(env, state, argv[0], &core)) return nullptr;
 
-    core.NavigateToString(html);
+    core.NavigateToString(html_content);
   } catch (hresult_error const &error) {
     bare_win_ui__throw(env, error);
   }

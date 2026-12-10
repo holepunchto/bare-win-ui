@@ -1,15 +1,13 @@
+import { Vector2 } from './structs'
 import WinUICompositionGeometry = require('./composition-geometry')
 
 /** A rounded rectangle, as a `CompositionRoundedRectangleGeometry`. */
 interface WinUICompositionRoundedRectangleGeometry extends WinUICompositionGeometry {
-  get size(): { x: number; y: number }
-  set size(size: { x?: number; y?: number })
+  size: Vector2
 
-  get cornerRadius(): { x: number; y: number }
-  set cornerRadius(radius: { x?: number; y?: number })
+  cornerRadius: Vector2
 
-  get offset(): { x: number; y: number }
-  set offset(offset: { x?: number; y?: number })
+  offset: Vector2
 }
 
 declare class WinUICompositionRoundedRectangleGeometry {

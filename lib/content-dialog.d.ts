@@ -1,11 +1,13 @@
-import WinUIObject = require('./object')
-import WinUIXamlRoot = require('./xaml-root')
+import { Inspectable, InspectableInput } from './structs'
+import WinUIContentControl = require('./content-control')
 
-/** A dialog, as a `ContentDialog`. */
-interface WinUIContentDialog extends WinUIObject {
-  set title(value: string)
-
-  set content(value: string)
+/**
+ * A dialog, as a `ContentDialog`. It will not open without a `xamlRoot`: use the `xamlRoot` of the
+ * window content.
+ */
+interface WinUIContentDialog extends WinUIContentControl {
+  get title(): Inspectable
+  set title(value: InspectableInput)
 
   primaryButtonText: string
 
@@ -13,31 +15,18 @@ interface WinUIContentDialog extends WinUIObject {
 
   closeButtonText: string
 
-  /** The button pressed by Enter, as a `BUTTON` constant. */
-  set defaultButton(value: number)
+  /** The button pressed by Enter, as a `ContentDialogButton` value. */
+  defaultButton: number
 
-  /** What the dialog is drawn into. It will not open without one: use the `xamlRoot` of the window content. */
-  set xamlRoot(root: WinUIXamlRoot)
+  /** Show the dialog. Resolves with a `ContentDialogResult` value when it closes. */
+  showAsync(): Promise<number>
 
-  /** Show the dialog. `callback` is called with a `RESULT` constant when it closes. */
-  showAsync(callback: (result: number) => void): void
+  /** Close the dialog, so that `showAsync()` resolves with `ContentDialogResult.None`. */
+  hide(): this
 }
 
 declare class WinUIContentDialog {
   constructor()
-
-  static readonly BUTTON: {
-    readonly NONE: number
-    readonly PRIMARY: number
-    readonly SECONDARY: number
-    readonly CLOSE: number
-  }
-
-  static readonly RESULT: {
-    readonly NONE: number
-    readonly PRIMARY: number
-    readonly SECONDARY: number
-  }
 }
 
 export = WinUIContentDialog

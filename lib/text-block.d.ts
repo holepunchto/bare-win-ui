@@ -1,7 +1,7 @@
-import { tag, handle, Handle, Wrapper } from 'bare-winrt-registry'
-import WinUIFrameworkElement = require('./framework-element')
+import { Wrapper } from 'bare-winrt-registry'
 import WinUIBrush = require('./brush')
 import WinUIFontFamily = require('./font-family')
+import WinUIFrameworkElement = require('./framework-element')
 import WinUIInlineCollection = require('./inline-collection')
 
 /** An element that shows text, as a `TextBlock`. */
@@ -13,53 +13,33 @@ interface WinUITextBlock extends WinUIFrameworkElement {
   /** The height of each line. 0 means the height of the font. */
   lineHeight: number
 
+  /** How the height of each line is found, as a `LineStackingStrategy` value. */
+  lineStackingStrategy: number
+
   get fontFamily(): WinUIFontFamily | null
-  set fontFamily(family: Wrapper | null)
+  set fontFamily(value: Wrapper | null)
 
   get foreground(): WinUIBrush | null
-  set foreground(brush: Wrapper | null)
+  set foreground(value: Wrapper | null)
 
-  /** A `TEXT_ALIGNMENT` constant. */
+  /** A `TextAlignment` value. */
   textAlignment: number
 
   /** The runs of styled text the block shows. */
-  readonly inlines: WinUIInlineCollection
+  readonly inlines: WinUIInlineCollection | null
 
-  /** A `TEXT_WRAPPING` constant. */
+  /** A `TextWrapping` value. */
   textWrapping: number
 
   /** The most lines to show. 0 means no limit. */
   maxLines: number
 
-  /** How text that does not fit is cut off, as a `TEXT_TRIMMING` constant. */
+  /** How text that does not fit is cut off, as a `TextTrimming` value. */
   textTrimming: number
 }
 
 declare class WinUITextBlock {
   constructor()
-
-  static readonly TEXT_ALIGNMENT: {
-    readonly CENTER: number
-    readonly LEFT: number
-    readonly START: number
-    readonly RIGHT: number
-    readonly END: number
-    readonly JUSTIFY: number
-    readonly DETECT_FROM_CONTENT: number
-  }
-
-  static readonly TEXT_WRAPPING: {
-    readonly NO_WRAP: number
-    readonly WRAP: number
-    readonly WRAP_WHOLE_WORDS: number
-  }
-
-  static readonly TEXT_TRIMMING: {
-    readonly NONE: number
-    readonly CLIP: number
-    readonly WORD_ELLIPSIS: number
-    readonly CHARACTER_ELLIPSIS: number
-  }
 }
 
 export = WinUITextBlock

@@ -1,17 +1,16 @@
-import { tag, handle, Handle, Wrapper } from 'bare-winrt-registry'
+import { Wrapper } from 'bare-winrt-registry'
+import { Vector2 } from './structs'
 import WinUICompositionObject = require('./composition-object')
 import WinUIVisual = require('./visual')
 
 /** A surface that shows a visual, as a `CompositionVisualSurface`. */
 interface WinUICompositionVisualSurface extends WinUICompositionObject {
   get sourceVisual(): WinUIVisual | null
-  set sourceVisual(visual: Wrapper | null)
+  set sourceVisual(value: Wrapper | null)
 
-  get sourceSize(): { x: number; y: number }
-  set sourceSize(size: { x?: number; y?: number })
+  sourceSize: Vector2
 
-  get sourceOffset(): { x: number; y: number }
-  set sourceOffset(offset: { x?: number; y?: number })
+  sourceOffset: Vector2
 }
 
 declare class WinUICompositionVisualSurface {

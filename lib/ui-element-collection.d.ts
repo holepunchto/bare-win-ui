@@ -1,4 +1,4 @@
-import { tag, handle, Handle, Wrapper } from 'bare-winrt-registry'
+import { Wrapper } from 'bare-winrt-registry'
 import WinUIObject = require('./object')
 import WinUIUIElement = require('./ui-element')
 
@@ -8,8 +8,7 @@ interface WinUIUIElementCollection extends WinUIObject {
 
   getAt(index: number): WinUIUIElement | null
 
-  /** The index of `value`, or -1. */
-  indexOf(value: Wrapper): number
+  indexOf(value: Wrapper): { index: number } | null
 
   append(value: Wrapper): this
 

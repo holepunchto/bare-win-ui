@@ -7,7 +7,7 @@ interface WinUIFontFamily extends WinUIObject {
 }
 
 declare class WinUIFontFamily {
-  constructor(opts: { familyName: string })
+  constructor(familyName: string)
 }
 
 export = WinUIFontFamily

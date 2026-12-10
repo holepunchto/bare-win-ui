@@ -1,7 +1,9 @@
-import { tag, handle, Handle, Wrapper } from 'bare-winrt-registry'
-import WinUIObject = require('./object')
+import { Wrapper } from 'bare-winrt-registry'
+import { Rect } from './structs'
 import WinUIAppWindow = require('./app-window')
+import WinUIObject = require('./object')
 import WinUIUIElement = require('./ui-element')
+import WinUIWindowSizeChangedEventArgs = require('./window-size-changed-event-args')
 
 /** A window, as a `Window`. */
 interface WinUIWindow extends WinUIObject<WinUIWindow.Events> {
@@ -9,24 +11,18 @@ interface WinUIWindow extends WinUIObject<WinUIWindow.Events> {
 
   /** The element the window shows. */
   get content(): WinUIUIElement | null
-  set content(content: Wrapper | null)
+  set content(value: Wrapper | null)
 
   /** The client area of the window. */
-  readonly bounds: { x: number; y: number; width: number; height: number }
+  readonly bounds: Rect
 
-  /** The window as the system sees it, in physical pixels. */
-  readonly appWindow: WinUIAppWindow
+  /** The window as the system sees it, in physical pixels. Resize the window through it. */
+  readonly appWindow: WinUIAppWindow | null
 
   /** Show the window and bring it to the front. */
   activate(): this
 
   close(): this
-
-  /** Resize the whole window, in physical pixels. */
-  resize(width: number, height: number): this
-
-  /** Resize the client area of the window, in physical pixels. */
-  resizeClient(width: number, height: number): this
 }
 
 declare class WinUIWindow {
@@ -35,7 +31,7 @@ declare class WinUIWindow {
 
 declare namespace WinUIWindow {
   export interface Events {
-    sizeChanged: [size: { width: number; height: number }]
+    sizeChanged: [args: WinUIWindowSizeChangedEventArgs]
   }
 }
 

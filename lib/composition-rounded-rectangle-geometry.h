@@ -55,13 +55,13 @@ bare_win_ui_composition_rounded_rectangle_geometry_size_typed(js_value_t *receiv
   err = js_get_typed_callback_info(info, NULL, (void **) &state);
   assert(err == 0);
 
-  auto geometry = bare_winrt_object(state->registry, bare_tag).try_as<CompositionRoundedRectangleGeometry>();
-
-  if (geometry == nullptr) return;
+  CompositionRoundedRectangleGeometry geometry = nullptr;
+  if (!bare_win_ui__read_typed(info, state, bare_tag, &geometry)) return;
 
   try {
     geometry.Size({float(x), float(y)});
-  } catch (hresult_error const &) {
+  } catch (hresult_error const &error) {
+    bare_win_ui__throw_typed_error(info, error);
   }
 }
 

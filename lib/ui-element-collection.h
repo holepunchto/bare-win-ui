@@ -99,7 +99,8 @@ bare_win_ui_ui_element_collection_index_of(js_env_t *env, js_callback_info_t *in
 
     uint32_t index;
 
-    result = bare_win_ui__from_int32(env, collection.IndexOf(value, index) ? int32_t(index) : -1);
+    if (collection.IndexOf(value, index)) result = bare_win_ui__from_uint32(env, index);
+    else result = bare_win_ui__from_null(env);
   } catch (hresult_error const &error) {
     bare_win_ui__throw(env, error);
 

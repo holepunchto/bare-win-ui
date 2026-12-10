@@ -1,8 +1,13 @@
 const { test } = require('bare-tap')
-const { Canvas, FrameworkElement, ScrollViewer } = require('..')
+const {
+  Canvas,
+  HorizontalAlignment,
+  ScrollBarVisibility,
+  ScrollMode,
+  ScrollViewer,
+  VerticalAlignment
+} = require('..')
 const { mount, afterAnimationFrame } = require('./helpers')
-
-const { SCROLL_MODE, SCROLL_BAR_VISIBILITY } = ScrollViewer
 
 function scrolling() {
   const viewer = new ScrollViewer()
@@ -10,17 +15,17 @@ function scrolling() {
 
   content.width = 1000
   content.height = 2000
-  content.horizontalAlignment = FrameworkElement.HORIZONTAL_ALIGNMENT.LEFT
-  content.verticalAlignment = FrameworkElement.VERTICAL_ALIGNMENT.TOP
+  content.horizontalAlignment = HorizontalAlignment.Left
+  content.verticalAlignment = VerticalAlignment.Top
 
-  viewer.horizontalScrollMode = SCROLL_MODE.ENABLED
-  viewer.horizontalScrollBarVisibility = SCROLL_BAR_VISIBILITY.AUTO
+  viewer.horizontalScrollMode = ScrollMode.Enabled
+  viewer.horizontalScrollBarVisibility = ScrollBarVisibility.Auto
   viewer.content = content
 
   return { viewer, content }
 }
 
-test('keeps the content wrapper', (t) => {
+test('sets the content', (t) => {
   const { viewer, content } = scrolling()
 
   t.ok(viewer.content === content, 'same wrapper')
@@ -33,11 +38,11 @@ test('keeps the content wrapper', (t) => {
 test('sets the scroll modes', (t) => {
   const viewer = new ScrollViewer()
 
-  viewer.verticalScrollMode = SCROLL_MODE.DISABLED
-  viewer.verticalScrollBarVisibility = SCROLL_BAR_VISIBILITY.HIDDEN
+  viewer.verticalScrollMode = ScrollMode.Disabled
+  viewer.verticalScrollBarVisibility = ScrollBarVisibility.Hidden
 
-  t.equal(viewer.verticalScrollMode, SCROLL_MODE.DISABLED, 'mode')
-  t.equal(viewer.verticalScrollBarVisibility, SCROLL_BAR_VISIBILITY.HIDDEN, 'visibility')
+  t.equal(viewer.verticalScrollMode, ScrollMode.Disabled, 'mode')
+  t.equal(viewer.verticalScrollBarVisibility, ScrollBarVisibility.Hidden, 'visibility')
 })
 
 test('measures what there is to scroll', async (t) => {
@@ -59,7 +64,7 @@ test('scrolls on the next layout pass', async (t) => {
 
   const events = []
 
-  viewer.on('viewChanged', (event) => events.push(event))
+  viewer.on('viewChanged', (args) => events.push(args))
 
   t.equal(viewer.changeView(null, 100, null, true), true, 'accepted')
   t.equal(viewer.verticalOffset, 0, 'not yet')

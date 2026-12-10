@@ -1,17 +1,15 @@
-import WinUIUIElement = require('./ui-element')
+import { Wrapper } from 'bare-winrt-registry'
 
-/**
- * Move the focus from `element` in `direction`, a `FOCUS_NAVIGATION_DIRECTION` constant. Focus
- * cannot be cleared, so this is how to let go of it. Returns whether it moved.
- */
-export function tryMoveFocus(element: WinUIUIElement<any>, direction: number): boolean
+/** Moves the focus between elements, as `FocusManager`. Every member is static. */
+declare class WinUIFocusManager {
+  protected constructor()
 
-export const FOCUS_NAVIGATION_DIRECTION: {
-  readonly NEXT: number
-  readonly PREVIOUS: number
-  readonly UP: number
-  readonly DOWN: number
-  readonly LEFT: number
-  readonly RIGHT: number
-  readonly NONE: number
+  /**
+   * Move the focus in `focusNavigationDirection`, a `FocusNavigationDirection` value, optionally
+   * with `FindNextElementOptions`. Returns whether it moved.
+   */
+  static tryMoveFocus(focusNavigationDirection: number): boolean
+  static tryMoveFocus(focusNavigationDirection: number, focusNavigationOptions: Wrapper): boolean
 }
+
+export = WinUIFocusManager

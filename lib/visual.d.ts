@@ -1,17 +1,16 @@
-import { tag, handle, Handle, Wrapper } from 'bare-winrt-registry'
-import WinUICompositionObject = require('./composition-object')
+import { Wrapper } from 'bare-winrt-registry'
+import { Matrix4x4, Vector2 } from './structs'
 import WinUICompositionClip = require('./composition-clip')
+import WinUICompositionObject = require('./composition-object')
 
 /** Something the compositor draws, as a `Visual`. */
 interface WinUIVisual extends WinUICompositionObject {
-  get size(): { x: number; y: number }
-  set size(size: { x?: number; y?: number })
+  size: Vector2
 
   get clip(): WinUICompositionClip | null
-  set clip(clip: Wrapper | null)
+  set clip(value: Wrapper | null)
 
-  /** The transform, as sixteen numbers in the order CSS uses for `matrix3d()`. */
-  transformMatrix: number[]
+  transformMatrix: Matrix4x4
 }
 
 declare class WinUIVisual {

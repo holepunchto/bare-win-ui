@@ -4,6 +4,11 @@ const prebuilds = {}
 
 exports.prebuilds = prebuilds
 
+// What the app does under a test harness, which loads it before the tests.
+exports.harness = {
+  win32: require.resolve('./harness')
+}
+
 prebuilds['win32-x64'] = () => {
   return {
     type: 'executable',

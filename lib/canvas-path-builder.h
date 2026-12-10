@@ -5,209 +5,120 @@
 
 #include "bridging.h"
 
-static js_value_t *
-bare_win_ui_canvas_path_builder_init(js_env_t *env, js_callback_info_t *info) {
-  int err;
+BARE_WIN_UI_FUNCTION(
+  bare_win_ui_canvas_device_get_shared_device,
+  0,
+  result = bare_win_ui__from_object(env, state, CanvasDevice::GetSharedDevice());
+)
 
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
+BARE_WIN_UI_FUNCTION(
+  bare_win_ui_canvas_device_init,
+  1,
+  if (argc == 0) {
+    result = bare_win_ui__from_object(env, state, CanvasDevice());
+  } else {
+    bool force_software_renderer;
+    if (!bare_win_ui__read_bool(env, argv[0], "forceSoftwareRenderer", &force_software_renderer)) return nullptr;
 
-  js_value_t *result;
-
-  try {
-    result = bare_win_ui__from_object(env, state, CanvasPathBuilder(CanvasDevice::GetSharedDevice()));
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
-
-    return nullptr;
+    result = bare_win_ui__from_object(env, state, CanvasDevice(force_software_renderer));
   }
+)
 
-  return result;
+BARE_WIN_UI_FUNCTION(
+  bare_win_ui_canvas_path_builder_init,
+  1,
+  ICanvasResourceCreator resource_creator = nullptr;
+  if (!bare_win_ui__read_object(env, state, argv[0], "resourceCreator", &resource_creator)) return nullptr;
+
+  result = bare_win_ui__from_object(env, state, CanvasPathBuilder(resource_creator));
+)
+
+static bool
+bare_win_ui_canvas_path_builder__read_xy(js_env_t *env, js_value_t **argv, float *x, float *y) {
+  return bare_win_ui__read_float(env, argv[1], "x", x) && bare_win_ui__read_float(env, argv[2], "y", y);
 }
 
-static js_value_t *
-bare_win_ui_canvas_path_builder_begin_figure(js_env_t *env, js_callback_info_t *info) {
-  int err;
+BARE_WIN_UI_METHOD(
+  bare_win_ui_canvas_path_builder_begin_figure,
+  CanvasPathBuilder,
+  2,
+  float x, y;
+  if (!bare_win_ui_canvas_path_builder__read_xy(env, argv, &x, &y)) return nullptr;
 
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
+  self.BeginFigure(x, y);
+)
 
-  size_t argc = 3;
-  js_value_t *argv[3];
+BARE_WIN_UI_METHOD(
+  bare_win_ui_canvas_path_builder_add_line,
+  CanvasPathBuilder,
+  2,
+  float x, y;
+  if (!bare_win_ui_canvas_path_builder__read_xy(env, argv, &x, &y)) return nullptr;
 
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
+  self.AddLine(x, y);
+)
 
-  assert(argc == 3);
-
-  CanvasPathBuilder builder = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &builder) < 0) return nullptr;
-
-  float x;
-  if (!bare_win_ui__read_float(env, argv[1], "x", &x)) return nullptr;
-
-  float y;
-  if (!bare_win_ui__read_float(env, argv[2], "y", &y)) return nullptr;
-
-  try {
-    builder.BeginFigure(x, y);
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
-
-    return nullptr;
-  }
-
-  return nullptr;
+static bool
+bare_win_ui_canvas_path_builder__read_vector(js_env_t *env, js_value_t **argv, const char *x, const char *y, Numerics::float2 *result) {
+  return bare_win_ui__read_float(env, argv[0], x, &result->x) && bare_win_ui__read_float(env, argv[1], y, &result->y);
 }
 
-static js_value_t *
-bare_win_ui_canvas_path_builder_add_line(js_env_t *env, js_callback_info_t *info) {
-  int err;
+BARE_WIN_UI_METHOD(
+  bare_win_ui_canvas_path_builder_add_cubic_bezier,
+  CanvasPathBuilder,
+  6,
+  Numerics::float2 control_point1, control_point2, end_point;
+  if (!bare_win_ui_canvas_path_builder__read_vector(env, &argv[1], "x1", "y1", &control_point1)) return nullptr;
+  if (!bare_win_ui_canvas_path_builder__read_vector(env, &argv[3], "x2", "y2", &control_point2)) return nullptr;
+  if (!bare_win_ui_canvas_path_builder__read_vector(env, &argv[5], "x", "y", &end_point)) return nullptr;
 
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
+  self.AddCubicBezier(control_point1, control_point2, end_point);
+)
 
-  size_t argc = 3;
-  js_value_t *argv[3];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 3);
-
-  CanvasPathBuilder builder = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &builder) < 0) return nullptr;
-
-  float x;
-  if (!bare_win_ui__read_float(env, argv[1], "x", &x)) return nullptr;
-
-  float y;
-  if (!bare_win_ui__read_float(env, argv[2], "y", &y)) return nullptr;
-
-  try {
-    builder.AddLine(x, y);
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
-
-    return nullptr;
-  }
-
-  return nullptr;
-}
-
-static js_value_t *
-bare_win_ui_canvas_path_builder_add_cubic_bezier(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 7;
-  js_value_t *argv[7];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 7);
-
-  CanvasPathBuilder builder = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &builder) < 0) return nullptr;
-
-  float values[6];
-
-  for (int i = 0; i < 6; i++) {
-    if (!bare_win_ui__read_float(env, argv[i + 1], "value", &values[i])) return nullptr;
-  }
-
-  try {
-    builder.AddCubicBezier({values[0], values[1]}, {values[2], values[3]}, {values[4], values[5]});
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
-
-    return nullptr;
-  }
-
-  return nullptr;
-}
-
-static js_value_t *
-bare_win_ui_canvas_path_builder_add_arc(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 6;
-  js_value_t *argv[6];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 6);
-
-  CanvasPathBuilder builder = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &builder) < 0) return nullptr;
-
-  float x;
-  if (!bare_win_ui__read_float(env, argv[1], "x", &x)) return nullptr;
-
-  float y;
-  if (!bare_win_ui__read_float(env, argv[2], "y", &y)) return nullptr;
+// `AddArc` has an overload that ends the arc at a point, with seven arguments
+// once the point is flattened, and one that sweeps it around a center, with
+// six.
+BARE_WIN_UI_METHOD(
+  bare_win_ui_canvas_path_builder_add_arc,
+  CanvasPathBuilder,
+  7,
+  Numerics::float2 point;
+  if (!bare_win_ui_canvas_path_builder__read_vector(env, &argv[1], "x", "y", &point)) return nullptr;
 
   float radius_x;
-  if (!bare_win_ui__read_float(env, argv[3], "radius_x", &radius_x)) return nullptr;
+  if (!bare_win_ui__read_float(env, argv[3], "radiusX", &radius_x)) return nullptr;
 
   float radius_y;
-  if (!bare_win_ui__read_float(env, argv[4], "radius_y", &radius_y)) return nullptr;
+  if (!bare_win_ui__read_float(env, argv[4], "radiusY", &radius_y)) return nullptr;
 
-  float rotation;
-  if (!bare_win_ui__read_float(env, argv[5], "rotation", &rotation)) return nullptr;
+  if (argc == 8) {
+    float rotation_angle;
+    if (!bare_win_ui__read_float(env, argv[5], "rotationAngle", &rotation_angle)) return nullptr;
 
-  try {
-    builder.AddArc({x, y}, radius_x, radius_y, rotation, CanvasSweepDirection::Clockwise, CanvasArcSize::Small);
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
+    CanvasSweepDirection sweep_direction;
+    if (!bare_win_ui__read_enum(env, argv[6], "sweepDirection", &sweep_direction)) return nullptr;
 
-    return nullptr;
+    CanvasArcSize arc_size;
+    if (!bare_win_ui__read_enum(env, argv[7], "arcSize", &arc_size)) return nullptr;
+
+    self.AddArc(point, radius_x, radius_y, rotation_angle, sweep_direction, arc_size);
+  } else {
+    float start_angle;
+    if (!bare_win_ui__read_float(env, argv[5], "startAngle", &start_angle)) return nullptr;
+
+    float sweep_angle;
+    if (!bare_win_ui__read_float(env, argv[6], "sweepAngle", &sweep_angle)) return nullptr;
+
+    self.AddArc(point, radius_x, radius_y, start_angle, sweep_angle);
   }
+)
 
-  return nullptr;
-}
+BARE_WIN_UI_METHOD(
+  bare_win_ui_canvas_path_builder_end_figure,
+  CanvasPathBuilder,
+  1,
+  CanvasFigureLoop figure_loop;
+  if (!bare_win_ui__read_enum(env, argv[1], "figureLoop", &figure_loop)) return nullptr;
 
-static js_value_t *
-bare_win_ui_canvas_path_builder_end_figure(js_env_t *env, js_callback_info_t *info) {
-  int err;
-
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 2);
-
-  CanvasPathBuilder builder = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &builder) < 0) return nullptr;
-
-  bool closed;
-  if (!bare_win_ui__read_bool(env, argv[1], "closed", &closed)) return nullptr;
-
-  try {
-    builder.EndFigure(closed ? CanvasFigureLoop::Closed : CanvasFigureLoop::Open);
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
-
-    return nullptr;
-  }
-
-  return nullptr;
-}
+  self.EndFigure(figure_loop);
+)

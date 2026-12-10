@@ -1,6 +1,8 @@
-import { tag, handle, Handle, Wrapper } from 'bare-winrt-registry'
-import WinUIFrameworkElement = require('./framework-element')
+import { Wrapper } from 'bare-winrt-registry'
+import { CornerRadius, Thickness } from './structs'
 import WinUIBrush = require('./brush')
+import WinUIDependencyObject = require('./dependency-object')
+import WinUIFrameworkElement = require('./framework-element')
 
 /** The base of the interactive controls, as a `Control`. */
 interface WinUIControl<
@@ -9,47 +11,34 @@ interface WinUIControl<
   isEnabled: boolean
 
   get background(): WinUIBrush | null
-  set background(brush: Wrapper | null)
+  set background(value: Wrapper | null)
 
   get borderBrush(): WinUIBrush | null
-  set borderBrush(brush: Wrapper | null)
-
-  /** Whether WinUI draws its focus rectangle when the control has focus. */
-  useSystemFocusVisuals: boolean
+  set borderBrush(value: Wrapper | null)
 
   /** The brush the content is drawn with, such as the text. */
   get foreground(): WinUIBrush | null
-  set foreground(brush: Wrapper | null)
+  set foreground(value: Wrapper | null)
 
-  set borderThickness(value: number)
+  borderThickness: Thickness
 
-  /** The space inside the control, as one number for every side or one per side. */
-  set padding(value: number | { left?: number; top?: number; right?: number; bottom?: number })
+  /** The space inside the control. */
+  padding: Thickness
 
-  /** A `HORIZONTAL_ALIGNMENT` constant from `WinUIFrameworkElement`. */
+  /** A `HorizontalAlignment` value. */
   horizontalContentAlignment: number
 
-  /** A `VERTICAL_ALIGNMENT` constant from `WinUIFrameworkElement`. */
+  /** A `VerticalAlignment` value. */
   verticalContentAlignment: number
 
-  set cornerRadius(value: number)
+  cornerRadius: CornerRadius
 
-  /** The part of the control template called `name`, or `null`. */
-  templateChild(name: string): WinUIFrameworkElement | null
-
-  /** Move the focus to the control. Returns whether it took it. */
-  focus(state?: number): boolean
+  /** The part of the control template called `childName`, or `null`. */
+  getTemplateChild(childName: string): WinUIDependencyObject | null
 }
 
 declare class WinUIControl<M extends Record<keyof M, unknown[]> = WinUIFrameworkElement.Events> {
   protected constructor()
-
-  static readonly FOCUS_STATE: {
-    readonly UNFOCUSED: number
-    readonly POINTER: number
-    readonly KEYBOARD: number
-    readonly PROGRAMMATIC: number
-  }
 }
 
 export = WinUIControl

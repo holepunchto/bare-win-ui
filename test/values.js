@@ -1,30 +1,32 @@
 const { test } = require('bare-tap')
-const { BitmapImage, Clipboard, DataPackageView, Image, UISettings } = require('..')
+const {
+  BitmapImage,
+  Clipboard,
+  DataPackage,
+  DataPackageOperation,
+  Image,
+  StandardDataFormats,
+  Stretch,
+  UISettings
+} = require('..')
 const { mount } = require('./helpers')
-
-const { TEXT } = DataPackageView.STANDARD_DATA_FORMATS
 
 test('round trips text through the clipboard', async (t) => {
   await mount(t, new Image())
 
-  const data = new Clipboard.DataPackage()
+  const data = new DataPackage()
 
-  data.requestedOperation = Clipboard.DataPackage.OPERATION.COPY
+  data.requestedOperation = DataPackageOperation.Copy
   data.setText('bare-win-ui')
 
-  t.equal(data.requestedOperation, Clipboard.DataPackage.OPERATION.COPY, 'an operation')
+  t.equal(data.requestedOperation, DataPackageOperation.Copy, 'an operation')
 
   Clipboard.setContent(data)
 
   const content = Clipboard.getContent()
 
-  t.equal(content.contains(TEXT), true, 'holds text')
-
-  const read = await new Promise((resolve, reject) => {
-    content.getTextAsync((err, text) => (err ? reject(new Error(err)) : resolve(text)))
-  })
-
-  t.equal(read, 'bare-win-ui')
+  t.equal(content.contains(StandardDataFormats.text), true, 'holds text')
+  t.equal(await content.getTextAsync(), 'bare-win-ui')
 })
 
 test('reports an image that cannot be read', async (t) => {
@@ -33,21 +35,21 @@ test('reports an image that cannot be read', async (t) => {
 
   source.uriSource = 'file:///C:/no/such/file.png'
 
-  t.equal(source.uriSource, 'file:///C:/no/such/file.png', 'the address')
+  t.equal(source.uriSource.href, 'file:///C:/no/such/file.png', 'the address')
 
-  image.stretch = Image.STRETCH.UNIFORM
+  image.stretch = Stretch.Uniform
   image.source = source
 
-  t.equal(image.stretch, Image.STRETCH.UNIFORM, 'stretch')
+  t.equal(image.stretch, Stretch.Uniform, 'stretch')
   t.ok(image.source === source, 'same source wrapper')
 
   const failed = new Promise((resolve) => image.once('imageFailed', resolve))
 
   await mount(t, image)
 
-  const { errorMessage } = await failed
+  const args = await failed
 
-  t.equal(typeof errorMessage, 'string', 'with a message')
+  t.equal(typeof args.errorMessage, 'string', 'with a message')
 })
 
 test('a bitmap reports its own decode', async (t) => {
@@ -61,9 +63,9 @@ test('a bitmap reports its own decode', async (t) => {
 
   await mount(t, image)
 
-  const { errorMessage } = await failed
+  const args = await failed
 
-  t.equal(typeof errorMessage, 'string', 'with a message')
+  t.equal(typeof args.errorMessage, 'string', 'with a message')
 })
 
 test('reads the text scale', (t) => {

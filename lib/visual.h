@@ -55,13 +55,13 @@ bare_win_ui_visual_size_typed(js_value_t *receiver, uint32_t bare_tag, double x,
   err = js_get_typed_callback_info(info, NULL, (void **) &state);
   assert(err == 0);
 
-  auto visual = bare_winrt_object(state->registry, bare_tag).try_as<Visual>();
-
-  if (visual == nullptr) return;
+  Visual visual = nullptr;
+  if (!bare_win_ui__read_typed(info, state, bare_tag, &visual)) return;
 
   try {
     visual.Size({float(x), float(y)});
-  } catch (hresult_error const &) {
+  } catch (hresult_error const &error) {
+    bare_win_ui__throw_typed_error(info, error);
   }
 }
 
@@ -104,64 +104,12 @@ bare_win_ui_visual_clip(js_env_t *env, js_callback_info_t *info) {
   return result;
 }
 
-static js_value_t *
-bare_win_ui_visual_transform_matrix(js_env_t *env, js_callback_info_t *info) {
-  int err;
+BARE_WIN_UI_PROPERTY(
+  bare_win_ui_visual_transform_matrix,
+  Visual,
+  bare_win_ui__from_matrix(env, self.TransformMatrix()),
+  Numerics::float4x4 value;
+  if (!bare_win_ui__read_matrix(env, argv[1], "transformMatrix", &value)) return nullptr;
 
-  bare_win_ui_state_t *state;
-  err = js_get_callback_info(env, info, NULL, NULL, NULL, (void **) &state);
-  assert(err == 0);
-
-  size_t argc = 2;
-  js_value_t *argv[2];
-
-  err = js_get_callback_info(env, info, &argc, argv, nullptr, nullptr);
-  assert(err == 0);
-
-  assert(argc == 1 || argc == 2);
-
-  Visual visual = nullptr;
-  if (bare_winrt_read_type(env, state->registry, argv[0], "handle", &visual) < 0) return nullptr;
-
-  js_value_t *result = nullptr;
-
-  try {
-    if (argc == 1) {
-      auto matrix = visual.TransformMatrix();
-
-      err = js_create_array_with_length(env, 16, &result);
-      assert(err == 0);
-
-#define V(index, field) \
-  { \
-    js_value_t *value; \
-    err = js_create_double(env, matrix.field, &value); \
-    assert(err == 0); \
-    err = js_set_element(env, result, index, value); \
-    assert(err == 0); \
-  }
-      BARE_WIN_UI_TRANSFORM(V)
-#undef V
-    } else {
-      Numerics::float4x4 matrix;
-
-#define V(index, field) \
-  { \
-    js_value_t *value; \
-    err = js_get_element(env, argv[1], index, &value); \
-    assert(err == 0); \
-    if (!bare_win_ui__read_float(env, value, #field, &matrix.field)) return nullptr; \
-  }
-      BARE_WIN_UI_TRANSFORM(V)
-#undef V
-
-      visual.TransformMatrix(matrix);
-    }
-  } catch (hresult_error const &error) {
-    bare_win_ui__throw(env, error);
-
-    return nullptr;
-  }
-
-  return result;
-}
+  self.TransformMatrix(value);
+)

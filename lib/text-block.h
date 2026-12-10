@@ -105,8 +105,7 @@ bare_win_ui_text_block_font_size(js_env_t *env, js_callback_info_t *info) {
 }
 
 // A line height of zero means the height of the font, which is how the property
-// is reset. Stacking lines by the block, not by the tallest thing in each line,
-// makes the height the one that was asked for.
+// is reset.
 static js_value_t *
 bare_win_ui_text_block_line_height(js_env_t *env, js_callback_info_t *info) {
   int err;
@@ -136,10 +135,6 @@ bare_win_ui_text_block_line_height(js_env_t *env, js_callback_info_t *info) {
       if (!bare_win_ui__read_double(env, argv[1], "lineHeight", &height)) return nullptr;
 
       text_block.LineHeight(height);
-
-      text_block.LineStackingStrategy(
-        height == 0 ? LineStackingStrategy::MaxHeight : LineStackingStrategy::BlockLineHeight
-      );
     }
   } catch (hresult_error const &error) {
     bare_win_ui__throw(env, error);
@@ -415,3 +410,13 @@ bare_win_ui_text_block_text_trimming(js_env_t *env, js_callback_info_t *info) {
 
   return result;
 }
+
+BARE_WIN_UI_PROPERTY(
+  bare_win_ui_text_block_line_stacking_strategy,
+  TextBlock,
+  bare_win_ui__from_int32(env, int32_t(self.LineStackingStrategy())),
+  LineStackingStrategy value;
+  if (!bare_win_ui__read_enum(env, argv[1], "lineStackingStrategy", &value)) return nullptr;
+
+  self.LineStackingStrategy(value);
+)
