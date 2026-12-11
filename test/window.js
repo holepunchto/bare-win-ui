@@ -9,7 +9,7 @@ const {
   Win32Interop,
   Window
 } = require('..')
-const { mount, afterAnimationFrame } = require('./helpers')
+const { mount, afterAnimationFrame, requestClose } = require('./helpers')
 
 test('sets the title', (t) => {
   const window = new Window()
@@ -182,6 +182,69 @@ test('closes a second window', async (t) => {
   window.close()
 
   t.pass('the app is still running')
+})
+
+test('a request to close is cancelled by a listener', async (t) => {
+  await mount(t, new Canvas())
+
+  const window = new Window()
+  const { appWindow } = window
+
+  let asked = false
+
+  const onclosing = (args) => {
+    asked = true
+
+    args.cancel = true
+  }
+
+  appWindow.on('closing', onclosing)
+
+  t.teardown(() => {
+    appWindow.off('closing', onclosing)
+
+    window.close()
+  })
+
+  window.activate()
+
+  await requestClose(window)
+
+  t.ok(asked, 'asked')
+  t.ok(appWindow.isVisible, 'still open')
+})
+
+test('a request to close that is not cancelled closes the window', async (t) => {
+  await mount(t, new Canvas())
+
+  const window = new Window()
+  const { appWindow } = window
+
+  let asked = false
+  let destroyed = false
+
+  appWindow.once('closing', () => {
+    asked = true
+  })
+
+  appWindow.once('destroying', () => {
+    destroyed = true
+  })
+
+  t.teardown(() => {
+    if (!destroyed) window.close()
+  })
+
+  window.activate()
+
+  await requestClose(window)
+
+  for (let frames = 0; !destroyed && frames < 60; frames++) {
+    await afterAnimationFrame()
+  }
+
+  t.ok(asked, 'asked')
+  t.ok(destroyed, 'closed')
 })
 
 test('a timer set from a XAML callback fires on time', async (t) => {

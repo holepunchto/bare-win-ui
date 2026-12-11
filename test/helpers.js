@@ -8,12 +8,17 @@ const {
   SM_CXVIRTUALSCREEN,
   SM_CYVIRTUALSCREEN,
   INPUT_MOUSE,
+  INPUT_KEYBOARD,
+  KEYEVENTF_KEYUP,
   MOUSEEVENTF_MOVE,
   MOUSEEVENTF_LEFTDOWN,
   MOUSEEVENTF_LEFTUP,
   MOUSEEVENTF_ABSOLUTE,
   MOUSEEVENTF_VIRTUALDESK
 } = user32.constants
+
+const VK_MENU = 0x12
+const VK_F4 = 0x73
 
 let window = null
 let sized = false
@@ -97,6 +102,31 @@ exports.collect = async function collect(ref) {
 
     await new Promise((resolve) => setTimeout(resolve, 0))
   }
+}
+
+// Alt+F4 asks the system to close the foreground window, as the close button
+// does, so it is only sent once the window is in the foreground.
+exports.requestClose = async function requestClose(window) {
+  const hwnd = Win32Interop.getWindowFromWindowId(window.appWindow.id)
+
+  for (let frames = 0; user32.getForegroundWindow() !== hwnd; frames++) {
+    if (frames === 60) throw new Error('The window is not in the foreground')
+
+    user32.setForegroundWindow(hwnd)
+
+    await exports.afterAnimationFrame()
+  }
+
+  const sent = user32.sendInput([
+    { type: INPUT_KEYBOARD, ki: { vk: VK_MENU } },
+    { type: INPUT_KEYBOARD, ki: { vk: VK_F4 } },
+    { type: INPUT_KEYBOARD, ki: { vk: VK_F4, flags: KEYEVENTF_KEYUP } },
+    { type: INPUT_KEYBOARD, ki: { vk: VK_MENU, flags: KEYEVENTF_KEYUP } }
+  ])
+
+  if (sent !== 4) throw new Error('Input was blocked')
+
+  await exports.afterAnimationFrame()
 }
 
 // One simulated mouse, driven through the input queue of the system. Points are

@@ -106,6 +106,16 @@ BARE_WIN_UI_PROPERTY(
   self.Handled(value);
 )
 
+BARE_WIN_UI_PROPERTY(
+  bare_win_ui_app_window_closing_event_args_cancel,
+  AppWindowClosingEventArgs,
+  bare_win_ui__from_boolean(env, self.Cancel()),
+  bool value;
+  if (!bare_win_ui__read_bool(env, argv[1], "cancel", &value)) return nullptr;
+
+  self.Cancel(value);
+)
+
 // A `TimeSpan` is a number of milliseconds.
 BARE_WIN_UI_GETTER(
   bare_win_ui_rendering_event_args_rendering_time,
