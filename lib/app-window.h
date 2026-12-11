@@ -213,3 +213,10 @@ BARE_WIN_UI_GETTER(
   AppWindow,
   bare_win_ui__from_fields(env, {{"width", self.ClientSize().Width}, {"height", self.ClientSize().Height}})
 )
+
+BARE_WIN_UI_EVENTS(
+  bare_win_ui_app_window_listen,
+  AppWindow,
+  BARE_WIN_UI_TOKEN_EVENT(Closing, "closing")
+  BARE_WIN_UI_TOKEN_EVENT(Destroying, "destroying")
+)

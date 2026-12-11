@@ -70,6 +70,7 @@
   V(winrt::Microsoft::UI::Content::ContentIslandEnvironment, "ContentIslandEnvironment") \
   V(winrt::Microsoft::UI::Windowing::AppWindow, "AppWindow") \
   V(winrt::Microsoft::UI::Windowing::DisplayArea, "DisplayArea") \
+  V(winrt::Microsoft::UI::Windowing::AppWindowClosingEventArgs, "AppWindowClosingEventArgs") \
   V(winrt::Microsoft::UI::Xaml::Application, "Application") \
   V(winrt::Microsoft::UI::Xaml::Window, "Window") \
   V(winrt::Microsoft::UI::Xaml::XamlRoot, "XamlRoot") \

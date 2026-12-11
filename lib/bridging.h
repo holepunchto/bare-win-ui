@@ -1084,6 +1084,19 @@ bare_win_ui__keep(R &&revoker) {
     return nullptr; \
   }
 
+// An object without weak references, such as an `AppWindow`, cannot be given a
+// revoker, so its listener holds the object and is removed by its token.
+#define BARE_WIN_UI_TOKEN_EVENT(event, js) \
+  if (name == js) { \
+    if (!on) events->listeners.erase(name); \
+    else if (events->listeners.count(name) == 0) { \
+      auto token = self.event([events](auto const &, auto const &args) { bare_win_ui__dispatch(events, js, args); }); \
+      events->listeners.emplace(name, std::shared_ptr<void>(nullptr, [self, token](void *) { self.event(token); })); \
+    } \
+\
+    return nullptr; \
+  }
+
 // The fast path of a typed function throws as its slow path does, inside a
 // handle scope of its own.
 template <typename F>

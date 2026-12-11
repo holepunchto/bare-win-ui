@@ -1,8 +1,9 @@
 import { PointInt32, SizeInt32 } from './structs'
+import WinUIAppWindowClosingEventArgs = require('./app-window-closing-event-args')
 import WinUIObject = require('./object')
 
 /** A window as the system sees it, in physical pixels, as an `AppWindow`. */
-interface WinUIAppWindow extends WinUIObject {
+interface WinUIAppWindow extends WinUIObject<WinUIAppWindow.Events> {
   /** The `WindowId` the system knows the window by. */
   readonly id: bigint
 
@@ -30,6 +31,16 @@ interface WinUIAppWindow extends WinUIObject {
 
 declare class WinUIAppWindow {
   protected constructor()
+}
+
+declare namespace WinUIAppWindow {
+  export interface Events {
+    /** The user asked to close the window. Set `cancel` to keep it open. */
+    closing: [args: WinUIAppWindowClosingEventArgs]
+
+    /** The window is about to be destroyed, however it was closed. WinRT gives no args. */
+    destroying: [args: null]
+  }
 }
 
 export = WinUIAppWindow

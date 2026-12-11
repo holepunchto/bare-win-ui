@@ -67,6 +67,7 @@ import CompositionGeometricClip = require('./lib/composition-geometric-clip')
 import ElementCompositionPreview = require('./lib/element-composition-preview')
 import PackageManager = require('./lib/package-manager')
 import AddPackageOptions = require('./lib/add-package-options')
+import AppWindowClosingEventArgs = require('./lib/app-window-closing-event-args')
 import CanvasDevice = require('./lib/canvas-device')
 import CompositionStrokeDashArray = require('./lib/composition-stroke-dash-array')
 import ContentControl = require('./lib/content-control')
@@ -162,6 +163,7 @@ export {
   ElementCompositionPreview,
   PackageManager,
   AddPackageOptions,
+  AppWindowClosingEventArgs,
   CanvasDevice,
   CompositionStrokeDashArray,
   ContentControl,
